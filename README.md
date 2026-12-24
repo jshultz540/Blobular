@@ -24,7 +24,7 @@ Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split o
 
 ## You and the entity
 
-The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, it bristles, and it shrinks from your hand. Move slowly across its body to stroke it, and it calms down and starts to trust you. Once it does, it leans toward you and purrs.
+The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, it bristles, and it shrinks from your hand. Pet it by moving the mouse gently over its body, or by rubbing it with a finger, and it calms down and starts to trust you. Once it does, it leans toward you and purrs.
 
 Being rattled fades in a minute or two. Trust lasts between visits, stored only in your browser. With **Temper** at Serene, nothing bothers it.
 

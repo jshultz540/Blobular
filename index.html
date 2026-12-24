@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Blobular</title>
-<meta name="claude:search" content="Blobular is a generative ambient drone synth whose picture is the sound: a glowing, mutating 3D blob with one lobe per voice. It plays by itself, or you pull lobes to bend pitch, tap to strike notes, mutate, morph or split it in two. The entity remembers how you treat it: stroke it to earn trust, pester it and it sours. Has choir, glass, bowed and other voices, a filter, chorus, delay, reverb and calm scenes. Also known as an audio visualizer, virtual pet, metaball or lava lamp instrument.">
+<meta name="claude:search" content="Blobular is a generative ambient drone synth whose picture is the sound: a glowing, mutating 3D blob with one lobe per voice. It plays by itself, or you pull lobes to bend pitch, tap to strike notes, mutate, morph or split it in two. The entity remembers how you treat it: pet it to earn trust, pester it and it sours. Has choir, glass, bowed and other voices, a filter, chorus, delay, reverb and calm scenes. Also known as an audio visualizer, virtual pet, metaball or lava lamp instrument.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
@@ -43,6 +43,8 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 #play{background:var(--ink);color:var(--deep);font-weight:700;min-width:104px}
 #panel{position:fixed;right:16px;top:16px;bottom:calc(var(--nav,44px) + 34px);width:320px;max-width:calc(100vw - 32px);overflow-y:auto;padding:18px 20px;border-radius:22px;background:color-mix(in srgb,var(--deep) 90%,#000);box-shadow:0 8px 40px #0006}
 #panel[hidden]{display:none}
+#tagBtn2{display:none;width:100%;margin-top:14px}
+@media(max-width:600px){#panel #tagBtn2{display:block}}
 #panel label{display:grid;grid-template-columns:1fr auto;margin-top:10px}
 #panel select{grid-column:1/-1;width:100%;border-radius:12px;padding:0 12px;background:color-mix(in srgb,var(--ink) 12%,var(--deep))}
 #panel option{background:#1a1212;color:#fff}
@@ -55,13 +57,14 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 #kinds{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #kinds label{font-size:15px;margin-top:8px}
 #reset,#forget{margin-top:18px;width:100%}
-@media(max-width:600px){#panel{left:8px;right:8px;top:auto;width:auto;max-width:none;max-height:56%}header{left:18px;top:16px}nav{gap:6px}nav button{padding:0 10px;font-size:15px}#play{min-width:70px}#full{display:none}#panel{max-height:46%}}
+@media(max-width:860px){nav{gap:6px}nav button{padding:0 12px}#play{min-width:76px}#undo span{display:none}}
+@media(max-width:600px){#panel{left:8px;right:8px;top:auto;width:auto;max-width:none;max-height:56%}header{left:18px;top:16px}nav{left:8px;right:8px;gap:4px;flex-wrap:nowrap}nav button,#play{flex:1 1 0;min-width:0;padding:0;font-size:14px;white-space:nowrap}#tagBtn,#undo span{display:none}#full{display:none}#panel{max-height:46%}}
 </style>
 <nav class="fade" aria-label="Controls">
 <button id="play">Wake</button>
 <button id="mutate">Mutate</button>
 <button id="morph">Morph</button>
-<button id="undo" hidden>Undo morph</button>
+<button id="undo" aria-label="Undo morph" hidden>Undo<span> morph</span></button>
 <button id="split">Split</button>
 <button id="tagBtn" aria-pressed="false">Labels</button>
 <button id="tune" aria-expanded="false" aria-controls="panel">Shape</button>
@@ -69,6 +72,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 </nav>
 <section id="panel" aria-label="Shape the drone" hidden>
 <h2>Shape the drone</h2>
+<button id="tagBtn2" aria-pressed="false">Show labels</button>
 <label for="scene">Scene<select id="scene"></select></label>
 <label for="mood">Mood<select id="mood"><option value="-1">Wander between them</option><option value="0">Still: open fifths</option><option value="1">Warm: major</option><option value="2">Shadow: minor</option><option value="3">Strange: dissonant</option></select></label>
 <label for="all">Voice type<select id="all"></select></label>
@@ -95,7 +99,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <h2>You and the entity</h2>
 <dl>
 <dt>It remembers</dt><dd>Poke it over and over, stretch it or tear it and it gets rattled: its notes go sour, it bristles and it shrinks from your hand. Keep going and it stops trusting you.</dd>
-<dt>Stroke it</dt><dd>Move slowly across its body, with the mouse or a finger. That calms it and earns trust. Quiet company helps too, just more slowly.</dd>
+<dt>Pet it</dt><dd>Move the mouse gently over its body, or rub it back and forth with a finger. That calms it and earns trust. Quiet company helps too, just more slowly.</dd>
 <dt>Trust</dt><dd>When it trusts you it leans toward you, purrs, and is harder to upset. Trust lasts between visits, in this browser only.</dd>
 </dl>
 <button id="forget">Make it forget me</button>
@@ -728,17 +732,22 @@ cv.addEventListener('pointerdown',e=>{
   const[wx,wy]=toWorld(e.clientX,e.clientY,v?v.z:0);
   const far=O.c.map(c=>Math.hypot(wx-c[0],wy-c[1])),half=O.two&&far[1]<far[0]?1:0;
   if(!v&&far[half]>1.05)return;
-  held={id:e.pointerId,v,half,x:e.clientX,y:e.clientY,t:performance.now(),wx,wy,moved:false,b:O.push.b,g:O.push.g};
+  held={id:e.pointerId,v,half,x:e.clientX,y:e.clientY,t:performance.now(),wx,wy,px:B.x,py:B.y,moved:false,b:O.push.b,g:O.push.g};
   if(v){held.ox=v.x;held.oy=v.y;v.dx=v.x;v.dy=v.y;v.held=true}
   try{cv.setPointerCapture(e.pointerId)}catch{}
   cv.classList.add('held');
 });
-const over=(x,y)=>O.c.some((c,i)=>(i===0||O.two)&&Math.hypot(x-c[0],y-c[1])<1.05);
+const over=(x,y)=>O.c.some((c,i)=>(i===0||O.two)&&Math.hypot(x-c[0],y-c[1])<1.05)||V.some(v=>v.r>.15&&Math.hypot(x-v.x,y-v.y)<v.r*1.2);
 cv.addEventListener('pointermove',e=>{
   const[mx,my]=toWorld(e.clientX,e.clientY,0),n=secs(),gap=n-B.at,speed=Math.hypot(mx-B.x,my-B.y)/max(gap,.004);
   B.x=mx;B.y=my;B.at=n;
-  const petting=!held?e.pointerType==='mouse':!held.v&&!held.done&&Math.hypot(mx-held.wx,my-held.wy)<.75;
-  if(petting&&gap<.25&&speed>.1&&speed<2.4&&over(mx,my))B.strokeAt=n;                    // a slow hand across it
+  // petting: a mouse passing over it, a finger sweeping in from outside, or rubbing back and forth after pressing anywhere on it.
+  // a rub covers a lot of ground without getting far, which is how it is told from a pull; it lets go of any lobe it had caught
+  if(held&&!held.pet&&!held.done){
+    const far=Math.hypot(mx-held.wx,my-held.wy);held.path=(held.path||0)+Math.hypot(mx-held.px,my-held.py);held.far=max(held.far||0,far);held.px=mx;held.py=my;
+    if(held.path>.85&&far<held.path*.5&&held.far<1.2){held.pet=held.done=held.moved=true;if(held.v){const v=held.v;v.held=false;v.bend=v.pull=0;held.v=null}}
+  }
+  if((!held||held.pet)&&gap<.25&&speed>.08&&speed<(e.pointerType==='mouse'?3:6)&&over(mx,my))B.strokeAt=n;
   if(!held||e.pointerId!==held.id)return;
   if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>8)held.moved=true;
   if(!held.moved)return;
@@ -759,13 +768,13 @@ function drop(e){
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 
 const toggle=()=>awake?rest():wake();
-const label=()=>{tags=!tags;$('tagBtn').setAttribute('aria-pressed',tags)};
+const label=()=>{tags=!tags;for(const b of['tagBtn','tagBtn2'])$(b).setAttribute('aria-pressed',tags);$('tagBtn2').textContent=tags?'Hide labels':'Show labels'};
 const full=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='Full screen is blocked here'}};
 const navSize=new ResizeObserver(()=>document.documentElement.style.setProperty('--nav',document.querySelector('nav').offsetHeight+'px'));navSize.observe(document.querySelector('nav'));
 $('play').onclick=toggle;const rouse=f=>()=>{if(!awake)wake();f()};
 const shove=f=>()=>{const n=secs();if(n-B.pushAt<5)rattle(.12);B.pushAt=n;f()};       // so is mashing the buttons
                // disturbing it wakes it
-$('mutate').onclick=rouse(shove(mutate));$('morph').onclick=rouse(shove(morph));$('undo').onclick=rouse(unmorph);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=label;$('full').onclick=full;
+$('mutate').onclick=rouse(shove(mutate));$('morph').onclick=rouse(shove(morph));$('undo').onclick=rouse(unmorph);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=$('tagBtn2').onclick=label;$('full').onclick=full;
 $('tune').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('tune').setAttribute('aria-expanded',!p.hidden)};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 for(const k in DEF)$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();show();
