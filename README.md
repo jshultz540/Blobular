@@ -18,7 +18,9 @@ Press **Wake** to start. Headphones or decent speakers help, because the lowest 
 | Pull the body sideways | Roughens it. Yank hard and it tears in two. |
 | Tap | Strikes a note and sends a ripple through it |
 
-Keys: `Space` wake or rest, `M` mutate, `S` split or rejoin, `L` labels, `F` full screen, `1` to `4` strike a voice.
+**Mutate** gives him new music: key, notes and mood. **Morph** gives him a new body: voice types, filter and effects. **Undo morph** brings the last body back.
+
+Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split or rejoin, `L` labels, `F` full screen, `1` to `4` strike a voice.
 
 ## Read the blob
 

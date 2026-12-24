@@ -41,7 +41,7 @@ h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
 <style>
 nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #play{background:var(--ink);color:var(--deep);font-weight:700;min-width:104px}
-#panel{position:fixed;right:16px;top:16px;bottom:78px;width:320px;max-width:calc(100vw - 32px);overflow-y:auto;padding:18px 20px;border-radius:22px;background:color-mix(in srgb,var(--deep) 90%,#000);box-shadow:0 8px 40px #0006}
+#panel{position:fixed;right:16px;top:16px;bottom:calc(var(--nav,44px) + 34px);width:320px;max-width:calc(100vw - 32px);overflow-y:auto;padding:18px 20px;border-radius:22px;background:color-mix(in srgb,var(--deep) 90%,#000);box-shadow:0 8px 40px #0006}
 #panel[hidden]{display:none}
 #panel label{display:grid;grid-template-columns:1fr auto;margin-top:10px}
 #panel select{grid-column:1/-1;width:100%;border-radius:12px;padding:0 12px;background:color-mix(in srgb,var(--ink) 12%,var(--deep))}
@@ -55,11 +55,13 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 #kinds{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 #kinds label{font-size:15px;margin-top:8px}
 #reset{margin-top:18px;width:100%}
-@media(max-width:600px){#panel{left:8px;right:8px;top:auto;bottom:78px;width:auto;max-width:none;max-height:56%}header{left:18px;top:16px}nav{gap:6px}nav button{padding:0 10px;font-size:15px}#play{min-width:70px}#full{display:none}#panel{max-height:46%}}
+@media(max-width:600px){#panel{left:8px;right:8px;top:auto;width:auto;max-width:none;max-height:56%}header{left:18px;top:16px}nav{gap:6px}nav button{padding:0 10px;font-size:15px}#play{min-width:70px}#full{display:none}#panel{max-height:46%}}
 </style>
 <nav class="fade" aria-label="Controls">
 <button id="play">Wake</button>
 <button id="mutate">Mutate</button>
+<button id="morph">Morph</button>
+<button id="undo" hidden>Undo morph</button>
 <button id="split">Split</button>
 <button id="tagBtn" aria-pressed="false">Labels</button>
 <button id="tune" aria-expanded="false" aria-controls="panel">Shape</button>
@@ -85,6 +87,8 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <dl>
 <dt>Pull a lobe</dt><dd>Up or down bends its pitch, further out makes it throb faster. Let go and it settles on the nearest note that fits.</dd>
 <dt>Pull the body</dt><dd>Up to open the filter and brighten, sideways for rougher. Yank it hard sideways and it tears in two.</dd>
+<dt>Mutate</dt><dd>New music: key, notes and mood. He also does this by himself.</dd>
+<dt>Morph</dt><dd>A new body: voice types, filter and effects glide somewhere else. Undo morph brings the last one back.</dd>
 <dt>Split</dt><dd>Two bodies, each in its own key and on its own side. Push one into the other to rejoin them.</dd>
 <dt>Tap</dt><dd>Strikes a note and sends a ripple through it.</dd>
 </dl>
@@ -103,7 +107,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <dt>Grain</dt><dd>Distortion.</dd>
 </dl>
 <h2>Keys</h2>
-<dl><dd>Space wakes or rests, M mutates, S splits or rejoins, L shows labels, F fills the screen, 1 to 4 strike a voice.</dd></dl>
+<dl><dd>Space wakes or rests, M mutates, B morphs, U undoes a morph, S splits or rejoins, L shows labels, F fills the screen, 1 to 4 strike a voice.</dd></dl>
 </section>
 
 <script id="fs" type="x-shader">
@@ -350,6 +354,7 @@ let last=performance.now(), T=random()*500;
 function live(){
   const now=performance.now(),dt=min(2,(now-last)/1000); last=now;
   const p=awake?dt*S.pace:0,m=MOODS[O.mood]; T+=p; O.age+=dt;
+  shifting(dt);
   O.nextMut-=p; if(O.nextMut<=0)mutate();
   O.mut*=exp(-dt/7);
   O.split+=((O.two?1:0)-O.split)*ease(dt,2.5);
@@ -604,7 +609,7 @@ function words(dt){
   V.forEach((v,i)=>{const f=pitch(v),[b,s]=tagEl[i].children;b.textContent=`${noteName(f)}, ${f.toFixed(1)} Hz`;
     s.textContent=TYPES[v.type].name+', '+(v.beat<1?`throbs every ${(1/v.beat).toFixed(1)} s`:`throbs ${v.beat.toFixed(1)}× a second`)});
   const n=V.filter(v=>v.amp>.12).length,m=O.tense<.2?'at ease':O.tense<.45?'uneasy':O.tense<.7?'tense':'bristling';
-  $('state').textContent=!awake?'Resting. Press Wake to bring him back.':O.mut>.35?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.`;
+  $('state').textContent=!awake?'Resting. Press Wake to bring him back.':shift?'Morphing into a new body':O.mut>.35?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.`;
   const css=c=>'rgb('+c.map(x=>Math.round(x**(1/2.2)*255))+')';
   document.documentElement.style.setProperty('--deep',css(O.col[0]));
   document.documentElement.style.setProperty('--hot',css(O.col[3]));
@@ -630,10 +635,46 @@ const SCENES=[
 $('scene').innerHTML='<option value="" hidden>Choose one</option>'+SCENES.map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
 function setMood(){if(S.mood>=0&&S.mood!==O.mood){O.mood=S.mood;V.forEach(v=>{v.glide=4;choose(v)});O.mut=max(O.mut,.5*heat())}}
 $('scene').addEventListener('input',e=>{
+  shift=null;
   const{volume,sleep,quality}=S;Object.assign(S,DEF,{volume,sleep,quality},SCENES[+e.target.value][1]);
   if(O.two&&S.temper<.2)rejoin();
   setMood();V.forEach(v=>{retype(v);v.glide=3;choose(v);v.want=1;v.timer=span(35,90)});save();show();
 });
+
+/* ---------- morph: a new body for the same music. Every family is a set of ranges that sound good together ---------- */
+const FAMILY=[
+ {name:'clear',  kinds:[2,4,6,0],  ftype:0,filter:[.7,.95],res:[0,.3], sweep:[.1,.4],bright:[.4,.7], grit:[0,.08], chorus:[.1,.5], delay:[.25,.65],dtime:[.3,.9], dfb:[.35,.7],space:[.4,.8]},
+ {name:'sunken', kinds:[6,7,0,2],  ftype:0,filter:[.36,.55],res:[.1,.5],sweep:[.3,.7],bright:[.3,.5],grit:[0,.1],  chorus:[.4,.9], delay:[0,.3],   dtime:[.6,1.3],dfb:[.2,.5], space:[.5,.9]},
+ {name:'choral', kinds:[1,4,7,1],  ftype:0,filter:[.7,.95],res:[0,.15],sweep:[.05,.3],bright:[.35,.7],grit:[0,.05],chorus:[.3,.7], delay:[0,.25],  dtime:[.6,1.2],dfb:[.2,.5], space:[.7,1]},
+ {name:'strings',kinds:[3,3,0,1],  ftype:0,filter:[.6,.9], res:[0,.3], sweep:[.1,.5],bright:[.35,.6],grit:[.05,.25],chorus:[.2,.6],delay:[0,.3],   dtime:[.4,1], dfb:[.2,.5],  space:[.4,.8]},
+ {name:'hollow', kinds:[1,3,4,0],  ftype:2,filter:[.12,.3],res:[0,.3], sweep:[0,.25],bright:[.5,.8], grit:[0,.15], chorus:[.3,.8], delay:[.2,.55],dtime:[.4,1.1],dfb:[.4,.7], space:[.6,.95]},
+ {name:'narrow', kinds:[0,1,3,5],  ftype:1,filter:[.3,.5], res:[0,.3], sweep:[.3,.7],bright:[.5,.8], grit:[0,.2],  chorus:[.1,.6], delay:[.1,.5], dtime:[.3,1],  dfb:[.3,.6],space:[.4,.8]},
+ {name:'raw',    kinds:[5,3,5,0],  ftype:0,filter:[.5,.8], res:[.2,.6],sweep:[.2,.6],bright:[.4,.6], grit:[.3,.75],chorus:[0,.3],  delay:[0,.4],   dtime:[.15,.5],dfb:[.3,.6],space:[.2,.55],wild:true}
+];
+const BODY=['filter','res','sweep','bright','grit','chorus','delay','dtime','dfb','space'], bodies=[];
+let shift=null,lastFamily=-1;
+const bodyNow=()=>({ftype:S.ftype,kinds:V.map(v=>({k:S['k'+v.i],type:v.type})),...Object.fromEntries(BODY.map(k=>[k,S[k]]))});
+function become(to,secs){             // glide there; voices change one at a time and the filter kind flips halfway
+  shift={to:{...to},from:Object.fromEntries(BODY.map(k=>[k,S[k]])),t:0,secs,left:[0,1,2,3]};
+  $('scene').value='';$('undo').hidden=!bodies.length;
+}
+function morph(){
+  bodies.push(shift?{...bodyNow(),...shift.to}:bodyNow());if(bodies.length>30)bodies.shift();   // pressed twice quickly: come back to where the first was heading
+  let i;do i=random()*FAMILY.length|0;while(i===lastFamily||(FAMILY[i].wild&&S.temper<.3));lastFamily=i;
+  const F=FAMILY[i],to={ftype:F.ftype};BODY.forEach(k=>to[k]=span(...F[k]));to.grit*=.4+.6*heat();
+  to.kinds=V.map(v=>{const type=pick(F.kinds);return{k:S['k'+v.i]<0?-1:type,type}});           // a voice left to wander goes on wandering
+  become(to,8-4*heat());
+  O.mut=max(O.mut,.35*heat());strike(null,.15+.35*heat());
+}
+function unmorph(){if(bodies.length)become(bodies.pop(),2.5)}
+function shifting(dt){
+  if(!shift)return;
+  const m=shift,x=min(1,(m.t+=dt)/m.secs),e=x*x*(3-2*x);
+  for(const k of BODY)if(k in m.to)S[k]=mix(m.from[k],m.to[k],e);
+  if(x>=.5&&'ftype'in m.to)S.ftype=m.to.ftype;
+  if(m.to.kinds)while(m.left.length&&x>=(4-m.left.length)*.22+.06){const i=m.left.shift(),n=m.to.kinds[i];if(n){S['k'+i]=n.k;V[i].type=n.type}}
+  if(x>=1){shift=null;save();show()}else if(!$('panel').hidden)show();
+}
 
 /* ---------- hands ---------- */
 let held=null,idle;
@@ -674,23 +715,25 @@ cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 const toggle=()=>awake?rest():wake();
 const label=()=>{tags=!tags;$('tagBtn').setAttribute('aria-pressed',tags)};
 const full=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='Full screen is blocked here'}};
+const navSize=new ResizeObserver(()=>document.documentElement.style.setProperty('--nav',document.querySelector('nav').offsetHeight+'px'));navSize.observe(document.querySelector('nav'));
 $('play').onclick=toggle;const rouse=f=>()=>{if(!awake)wake();f()};               // disturbing him wakes him
-$('mutate').onclick=rouse(mutate);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=label;$('full').onclick=full;
+$('mutate').onclick=rouse(mutate);$('morph').onclick=rouse(morph);$('undo').onclick=rouse(unmorph);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=label;$('full').onclick=full;
 $('tune').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('tune').setAttribute('aria-expanded',!p.hidden)};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 for(const k in DEF)$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();show();
+  if(shift){delete shift.to[k];if(k[0]==='k'&&shift.to.kinds)shift.to.kinds[k[1]]=null}
   $('scene').value='';
   if(k==='mood')setMood();
   if(k==='root')V.forEach(v=>v.glide=1.2);
   if(k[0]==='k')retype(V[k[1]]);
   if(k==='sleep')setSleep()});
-$('all').addEventListener('input',e=>{$('scene').value='';for(const v of V)S['k'+v.i]=+e.target.value;V.forEach(retype);save();show()});
-$('reset').onclick=()=>{Object.assign(S,DEF);save();show();setSleep();V.forEach(retype);$('scene').value='';scale=.8};
+$('all').addEventListener('input',e=>{if(shift)delete shift.to.kinds;$('scene').value='';for(const v of V)S['k'+v.i]=+e.target.value;V.forEach(retype);save();show()});
+$('reset').onclick=()=>{shift=null;Object.assign(S,DEF);save();show();setSleep();V.forEach(retype);$('scene').value='';scale=.8};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
   if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
-  else if(k==='m')$('mutate').click();else if(k==='s')$('split').click();else if(k==='l')label();else if(k==='f')full();
+  else if(k==='m')$('mutate').click();else if(k==='b')$('morph').click();else if(k==='u')unmorph();else if(k==='s')$('split').click();else if(k==='l')label();else if(k==='f')full();
   else if(k==='escape'&&!$('panel').hidden)$('tune').click();
   else if(k>='1'&&k<='4')strike(V[k-1]);
 });
@@ -698,7 +741,7 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&awak
 for(let i=0;i<120;i++)moveBody(.033);
 setInterval(live,50);
 requestAnimationFrame(t=>{pf=t;frame(t)});
-window.organism={O,V,S,mutate,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
+window.organism={O,V,S,mutate,morph,unmorph,bodies,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
 }
 </script>
 </body>
