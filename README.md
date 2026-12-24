@@ -32,7 +32,7 @@ Under the name you can read how it feels right now and how much it trusts you. B
 
 ### Dreams
 
-At rest it curls into an orb and dreams. A kind day brings soft colors and quiet lullabies; a rough one brings dark, smouldering colors and muttering. It falls silent after ten minutes, or you can turn the murmuring off under **Shape**.
+At rest it curls into an orb and dreams. If you've been kind to it lately, it gets soft colors and quiet lullabies; if you've been rough, dark, smouldering colors and muttering. Pet it before it rests to make up. It falls silent after ten minutes, or you can turn the murmuring off under **Shape**.
 
 ## Read the blob
 

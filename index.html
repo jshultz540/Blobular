@@ -139,7 +139,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <details><summary>Read the blob</summary>
 <dl>
 <dt>Orb</dt><dd>The entity is resting. Wake returns it to the shape it left.</dd>
-<dt>Dreams</dt><dd>Colours drift inside while it sleeps, and it may murmur. A kind day brings soft colours and lullabies. A rough one brings dark, smouldering colours and muttering. It falls silent after ten minutes.</dd>
+<dt>Dreams</dt><dd>Colours drift inside while it sleeps, and it may murmur. If you have been kind lately, soft colours and lullabies. If you have been rough, dark smouldering colours and muttering, which ease as it sleeps. Pet it before it rests to make up. It falls silent after ten minutes.</dd>
 <dt>Lobes</dt><dd>One per voice. Low notes are large and slow, and sit at the bottom.</dd>
 <dt>Skin</dt><dd>The voice type. Round is smooth, Choir is velvet folds, Glass is clear, Bowed is ridged, Flute is wrinkled like coral, Growl is lumpy and gnarled, Hum is soft and matte, Tide is misty.</dd>
 <dt>Filter</dt><dd>Closing it smooths the body and darkens it, fine detail first. Keeping only highs hollows it into a shell. Resonance raises glowing ripples: broad when the cutoff is low, fine when it is high.</dd>
@@ -387,18 +387,18 @@ show();
 
 /* ---------- the bond: how it feels about whoever is touching him ----------
    stir: rattled right now, 0 to 1, gone in a minute or two. trust: -1 wary to 1 fond, slow, kept in this browser between visits */
-const B={hostile:false,way:0,kind:0,rough:0,stir:0,trust:0,stroke:0,strokeAt:-9,tapAt:-9,pushAt:-9,x:0,y:0,at:-9,dirty:0};
-const secs=()=>performance.now()/1000, today=()=>{const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const B={hostile:false,way:0,lately:0,stir:0,trust:0,stroke:0,strokeAt:-9,tapAt:-9,pushAt:-9,x:0,y:0,at:-9,dirty:0};
+const secs=()=>performance.now()/1000;
 try{const o=JSON.parse(localStorage.getItem('blobular-bond')||'{}');
-  if(o.day===today()){B.kind=max(0,+o.kind||0);B.rough=max(0,+o.rough||0)}                       // how it was treated today, for its dreams
+  if(Number.isFinite(o.lately)&&Number.isFinite(o.at))B.lately=clamp(o.lately,-1,1)*.5**(max(0,Date.now()-o.at)/216e5);      // how it was treated lately, for its dreams; half forgotten in six hours
   if(Number.isFinite(o.trust)&&Number.isFinite(o.at)){const days=max(0,(Date.now()-o.at)/864e5);B.trust=clamp(o.trust,-1,1)*.5**(days/(o.trust<0?3:21))}}catch{}   // grudges fade in days, fondness in weeks
-const keepBond=()=>{try{localStorage.setItem('blobular-bond',JSON.stringify({trust:B.trust,at:Date.now(),day:today(),kind:B.kind,rough:B.rough}))}catch{}};
+const keepBond=()=>{try{localStorage.setItem('blobular-bond',JSON.stringify({trust:B.trust,at:Date.now(),lately:B.lately}))}catch{}};
 addEventListener('pagehide',keepBond);
-const rattle=x=>{if(S.temper>=.12){B.rough+=x;B.stir=clamp(B.stir+x*(1-.4*B.trust)*(.5+S.temper))}};   // Serene never minds
+const rattle=x=>{if(S.temper>=.12){B.lately-=(1+B.lately)*min(.3,x*.22);B.stir=clamp(B.stir+x*(1-.4*B.trust)*(.5+S.temper))}};   // Serene never minds
 const warm=x=>B.trust=clamp(B.trust+(x>0?x*(1-B.trust):x*(1+B.trust)),-1,1);
 const nerve=()=>S.temper<.12?S.temper:clamp(S.temper+.5*B.stir-.22*B.trust);              // its temper today: your setting, plus how you've treated it
 const FRET=[0,.75,-.6,.95];                                                              // where each voice strays when it is upset, in semitones
-const dreamTone=()=>clamp((B.kind-B.rough+.6*B.trust)/(B.kind+B.rough+.8),-1,1);          // -1 a bad night, 1 a sweet one
+const dreamTone=()=>clamp(.8*B.lately+.55*B.trust,-1,1);                                // -1 a bad night, 1 a sweet one: recent treatment, coloured by trust
 const feelWord=()=>B.stir>.75?'furious':B.stir>.45?'rattled':B.stir>.2?'restless':B.stroke>.5?(B.trust>.15?'purring':'calming down'):
   SONG.some(h=>h.out>.4)?'singing':O.bliss>.12?'content':'calm';
 // trust in words depends on where it stands and which way it is heading
@@ -417,12 +417,13 @@ const asOne=()=>{                                  // "The entity is singing.", 
   const joint=still&&!upset?', ':upset&&good?(B.way===0||B.trust>.5?', but still ':', but '):!upset&&!good&&!still?', but ':', and ';
   return say(feelWord()+joint+t)};
 function feel(dt){
+  B.lately*=exp(-dt/(awake?420:300));                                                   // it lets go of things, a little faster asleep
   B.ref=B.ref===undefined?B.trust:B.ref+(B.trust-B.ref)*ease(dt,9);const drift=B.trust-B.ref,edge=B.way?.006:.013;   // compared with a little while ago
   B.way=abs(drift)<edge?0:Math.sign(drift);
   const now=secs(), on=awake&&now-B.strokeAt<.3;
   B.stroke+=((on?1:0)-B.stroke)*ease(dt,on?.8:1.2);
   B.stir*=exp(-dt/(awake?45*(1-.35*B.trust):12)); if(S.temper<.12)B.stir*=exp(-dt/2);
-  if(on){B.stir=max(0,B.stir-.11*dt);warm(.007*dt);B.kind+=.07*dt}
+  if(on){B.stir=max(0,B.stir-.11*dt);warm(.007*dt);B.lately+=(1-B.lately)*.032*dt}
   if(awake){
     // kept furious, it loses patience faster the further it has gone; once hostile it holds there
     if(B.stir>.6&&!on){if(!B.hostile)B.trust=max(-1,B.trust-(B.trust>-.1?.0085*(1+B.trust):B.trust>-.35?.011:.022)*dt)}
@@ -1076,7 +1077,7 @@ for(const k in DEF)for(const kind of['input','change'])$(k).addEventListener(kin
   if(k==='sleep')setSleep();
   if(k==='dream'&&!awake&&A){if(S.dream){D.age=0;D.loud=true;A.c.resume().catch(()=>{})}else{D.loud=false;clearTimeout(napping);napping=setTimeout(()=>A.c.suspend(),4000)}}});
 $('all').addEventListener('input',e=>{if(shift)delete shift.to.kinds;$('scene').value='';for(const v of V)S['k'+v.i]=+e.target.value;V.forEach(retype);save();show()});
-$('forget').onclick=()=>{B.hostile=false;B.stir=B.trust=B.kind=B.rough=B.ref=0;keepBond();$('forget').textContent='Forgotten. Start fresh.';setTimeout(()=>$('forget').textContent='Make it forget me',2500)};
+$('forget').onclick=()=>{B.hostile=false;B.stir=B.trust=B.lately=B.ref=0;keepBond();$('forget').textContent='Forgotten. Start fresh.';setTimeout(()=>$('forget').textContent='Make it forget me',2500)};
 $('reset').onclick=()=>{shift=null;Object.assign(S,DEF);save();show();setSleep();V.forEach(retype);$('scene').value='';scale=.8};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
