@@ -18,15 +18,15 @@ Press **Wake** to start. Headphones or decent speakers help, because the lowest 
 | Pull the body sideways | Roughens it. Yank hard and it tears in two. |
 | Tap | Strikes a note and sends a ripple through it |
 
-**Mutate** gives him new music: key, notes and mood. **Morph** gives him a new body: voice types, filter and effects. **Undo morph** brings the last body back.
+**Mutate** gives the entity new music: key, notes and mood. **Morph** gives it a new body: voice types, filter and effects. **Undo morph** brings the last body back.
 
 Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split or rejoin, `L` labels, `F` full screen, `1` to `4` strike a voice.
 
-## You and him
+## You and the entity
 
-He remembers how he's treated. Pester him, stretch him or tear him and he gets rattled: his notes go sour, he bristles, and he shrinks from your hand. Move slowly across his body to stroke him, and he calms down and starts to trust you. Once he does, he leans toward you and purrs.
+The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, it bristles, and it shrinks from your hand. Move slowly across its body to stroke it, and it calms down and starts to trust you. Once it does, it leans toward you and purrs.
 
-Being rattled fades in a minute or two. Trust lasts between visits, stored only in your browser. With **Temper** at Serene, nothing bothers him.
+Being rattled fades in a minute or two. Trust lasts between visits, stored only in your browser. With **Temper** at Serene, nothing bothers it.
 
 ## Read the blob
 
