@@ -34,7 +34,7 @@ h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
 #msg{position:fixed;inset:auto 24px 100px;text-align:center;pointer-events:none}
 </style>
 <canvas id="view" aria-label="A glowing blob with one lobe for each voice of the drone. Drag a lobe to bend its pitch."></canvas>
-<header class="fade"><h1>Blobular</h1><p id="state">Asleep. Press Wake to hear it.</p></header>
+<header class="fade"><h1>Blobular</h1><p id="state">Resting. Press Wake to bring him back.</p></header>
 <div id="tags" aria-hidden="true"></div>
 <p id="msg" hidden></p>
 
@@ -90,6 +90,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 </dl>
 <h2>Read the blob</h2>
 <dl>
+<dt>Orb</dt><dd>He is resting. Wake returns him to the shape he left.</dd>
 <dt>Lobes</dt><dd>One per voice. Low notes are large and slow, and sit at the bottom.</dd>
 <dt>Skin</dt><dd>The voice type. Round is smooth, Choir is velvet folds, Glass is clear, Bowed is ridged, Flute is wrinkled like coral, Growl is lumpy and gnarled, Hum is soft and matte, Tide is misty.</dd>
 <dt>Filter</dt><dd>Closing it smooths the body and darkens it, fine detail first. Keeping only highs hollows it into a shell. Resonance raises glowing ripples: broad when the cutoff is low, fine when it is high.</dd>
@@ -281,7 +282,8 @@ show();
 /* ---------- the organism: one state that both the sound and the picture read ---------- */
 const O={mood:S.mood<0?1:S.mood,rootMul:1,bright:.5,grit:.2,space:.5,tense:0,mut:0,age:0,nextMut:span(200,380),
   push:{b:0,g:0}, col:null, hit:{x:0,y:0,z:0,age:9}, lean:{x:0,y:0}, core:.72,
-  cut:.8,seen:.8,tail:.5,filt:[1,1,0,0],ghosts:new Float32Array(72),echo:[0,0,0],past:[],two:false,split:0,sep:0,sv:0,sib:1.5,anger:0,heal:0,c:[[0,0],[0,0]],core2:.02};   // two: divided into a pair of bodies
+  cut:.8,seen:.8,tail:.5,form:0,      // form: 0 curled into an orb, 1 fully himself
+  filt:[1,1,0,0],ghosts:new Float32Array(72),echo:[0,0,0],past:[],two:false,split:0,sep:0,sv:0,sib:1.5,anger:0,heal:0,c:[[0,0],[0,0]],core2:.02};   // two: divided into a pair of bodies
 O.col=MOODS[O.mood].lin.map(c=>[...c]);
 const V=[0,1,2,3].map(i=>({i,ratio:1,f:55,amp:0,want:0,beat:.3,beatWant:.3,glide:4,timer:span(20,60)+i*14,phase:random()*TAU,
   pulse:.5,ang:i*TAU/4+.6,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:.1,held:false,dx:0,dy:0,bend:0,pull:0,flash:0,type:0,look:[0,0,0,0]}));
@@ -347,11 +349,11 @@ const wander=(T,a)=>.5*sin(T*.071+a)+.3*sin(T*.0313+a*2.7)+.2*sin(T*.173+a*1.9);
 let last=performance.now(), T=random()*500;
 function live(){
   const now=performance.now(),dt=min(2,(now-last)/1000); last=now;
-  const p=dt*S.pace,m=MOODS[O.mood]; T+=p; O.age+=dt;
+  const p=awake?dt*S.pace:0,m=MOODS[O.mood]; T+=p; O.age+=dt;
   O.nextMut-=p; if(O.nextMut<=0)mutate();
   O.mut*=exp(-dt/7);
   O.split+=((O.two?1:0)-O.split)*ease(dt,2.5);
-  O.anger=O.two?0:max(0,O.anger+(O.tense>.55&&S.temper>.12?dt*(.4+1.3*S.temper):-dt*.5)); if(O.anger>12)divide(true);   // too angry for too long
+  O.anger=O.two||!awake?0:max(0,O.anger+(O.tense>.55&&S.temper>.12?dt*(.4+1.3*S.temper):-dt*.5)); if(O.anger>12)divide(true);   // too angry for too long
   if(O.two){O.heal-=p;if(O.heal<=0)rejoin()}
   O.push.b*=exp(-dt/6); O.push.g*=exp(-dt/6);
   O.bright+=(clamp(S.bright+m.bright+.26*wander(T,1)+O.push.b+O.mut*.35)-O.bright)*ease(dt,.35);
@@ -519,11 +521,12 @@ initGl();
 
 const lobeArr=new Float32Array(16),lookArr=new Float32Array(16); let pf=0,slow=0,quick=0,vt=random()*50,vt2=0;
 function moveBody(dt){
-  O.sv+=(((O.two?1.12:0)-O.sep)*2.4-O.sv*2.7)*dt;O.sep+=O.sv*dt;
+  O.form+=((awake?1:0)-O.form)*ease(dt,awake?1.5:1.1);
+  O.sv+=(((O.two&&awake?1.12:0)-O.sep)*2.4-O.sv*2.7)*dt;O.sep+=O.sv*dt;
   const ax=.3+.3*sin(vt*.06),near=O.split;
   O.c=[[-O.sep*cos(ax),-O.sep*sin(ax)*.7],[O.sep*cos(ax),O.sep*sin(ax)*.7]];
   for(const v of V){
-    const oct=clamp(log2(pitch(v)/root()),-1,3.5), a=v.amp;
+    const oct=clamp(log2(pitch(v)/root()),-1,3.5), a=v.amp*O.form;
     let raw;
     if(A&&awake&&A.c.state==='running'){
       const {an,buf}=A.voices[v.i];an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];
@@ -540,10 +543,14 @@ function moveBody(dt){
     v.r=a*(clamp(.6-.105*oct,.22,.66))*(1-.14*near)*(.88+.2*v.pulse+.12*v.flash)+.02;
   }
   O.hit.age+=dt;
+  if(!held||held.v||held.done)for(const k of'xy')O.lean[k]*=exp(-dt/.5);
+  const orb=.88+.035*sin(vt*.9);                           // at rest he only breathes
+  O.core+=(mix(orb,.56+.1*V[0].pulse*V[0].amp-.12*O.mut-.08*near,O.form)-O.core)*ease(dt,.15);
+  O.core2+=((.48+.1*V[1].pulse*V[1].amp)*clamp(near*2.5)*O.form+.02-O.core2)*ease(dt,.15);
   // what the filter does to the shape
   O.seen+=(O.cut-O.seen)*ease(dt,.15);
   const st=(a,b)=>{const x=clamp((O.seen-a)/(b-a));return x*x*(3-2*x)},kind=+S.ftype;
-  [kind===2?1.5:st(.4,.75), kind===2?1.2:st(.15,.5), kind===2?st(.05,.7):kind===1?.6*st(.2,.8):0, S.res].forEach((x,i)=>O.filt[i]+=(x-O.filt[i])*ease(dt,.25));
+  [kind===2?1.5:st(.4,.75), kind===2?1.2:st(.15,.5), kind===2?st(.05,.7):kind===1?.6*st(.2,.8):0, S.res].forEach((x,i)=>O.filt[i]+=((i>1?x*O.form:x)-O.filt[i])*ease(dt,.25));
   // the room fills quickly and empties slowly, slower when it is bigger
   const lightNow=min(1.6,V.reduce((x,v)=>x+v.amp*(v.pulse*.2+v.flash*.9),.1));
   O.tail+=(lightNow-O.tail)*ease(dt,lightNow>O.tail?.35:1+4*O.space);
@@ -554,7 +561,7 @@ function moveBody(dt){
   O.past.push([vt2+=dt,min(1,V.reduce((x,v)=>x+v.amp*(v.pulse*v.pulse*.22+v.flash*.6),.12)),now]);
   while(O.past[0][0]<vt2-5)O.past.shift();
   O.echo=[1,2,3].map(n=>{let i=O.past.length-1;while(i>0&&O.past[i][0]>vt2-n*S.dtime)i--;
-    O.ghosts.set(O.past[i][2],(n-1)*24);return O.past[i][1]*S.delay**.7*.4*(S.dfb+.25)**(n-1)});
+    O.ghosts.set(O.past[i][2],(n-1)*24);return O.form*O.past[i][1]*S.delay**.7*.4*(S.dfb+.25)**(n-1)});
 }
 function draw(dt){
   const dpr=min(devicePixelRatio||1,1.75),q=S.quality||scale*min(dpr,1.5);
@@ -562,16 +569,16 @@ function draw(dt){
   if(w!==W||h!==H){cv.width=W=w;cv.height=H=h}
   gl.viewport(0,0,W,H);
   const f=(n,x)=>gl.uniform1f(U(n),x);
-  gl.uniform2f(U('res'),W,H);f('t',vt%1000);f('tense',O.tense);f('bright',O.bright);f('grit',O.grit);f('space',O.space);
-  f('wob',(calm?.05:.1)+.09*O.mut);
+  gl.uniform2f(U('res'),W,H);f('t',vt%1000);f('tense',O.tense*O.form);f('bright',O.bright);f('grit',O.grit);f('space',O.space);
+  f('wob',((calm?.05:.1)+.09*O.mut)*O.form**2);
   const ages=[0,1,2,3].map(n=>O.hit.age-n*S.dtime*2);     // both bounces make one visible ripple
   gl.uniform4f(U('hitAges'),...ages);gl.uniform4f(U('hitAmps'),...ages.map((a,n)=>a<=0?0:exp(-a*1.3)*clamp(a/.15)*(n?S.delay*1.2*(S.dfb+.15)**(n-1):1)));
   gl.uniform3f(U('echo'),...O.echo);gl.uniform4fv(U('past'),O.ghosts);gl.uniform4f(U('filt'),...O.filt);f('tail',O.tail);f('ripF',2.5+15*O.seen);f('chorus',S.chorus);gl.uniform3f(U('hit'),O.hit.x,O.hit.y,O.hit.z);
   V.forEach((v,i)=>lobeArr.set([v.x+O.lean.x*.6,v.y+O.lean.y*.6,v.z,v.r],i*4));
-  V.forEach((v,i)=>lookArr.set(v.look.map(x=>x*clamp(v.amp*2)),i*4));
+  V.forEach((v,i)=>lookArr.set(v.look.map(x=>x*clamp(v.amp*2)*O.form),i*4));
   gl.uniform4fv(U('lobe'),lobeArr);gl.uniform4fv(U('look'),lookArr);gl.uniform4f(U('core'),O.lean.x+O.c[0][0],O.lean.y+O.c[0][1],0,O.core);gl.uniform4f(U('core2'),O.lean.x+O.c[1][0],O.lean.y+O.c[1][1],0,O.core2);
   // fast throbs move the shape but flicker less, so light never strobes
-  gl.uniform4f(U('glow'),...V.map(v=>v.amp*(mix(.5,v.pulse,1/(1+(v.beat/1.8)**3))+.5*v.flash)));
+  gl.uniform4f(U('glow'),...V.map(v=>v.amp*(mix(.5,v.pulse,1/(1+(v.beat/1.8)**3))+.5*v.flash)*O.form));
   ['cDeep','cCool','cMid','cHot'].forEach((n,i)=>gl.uniform3f(U(n),...O.col[i]));
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(!S.quality&&dt>0){                       // trade sharpness for smoothness when the machine struggles
@@ -587,7 +594,7 @@ let tags=false,uiT=0;
 $('tags').innerHTML=V.map(()=>'<div hidden><b></b><span></span></div>').join('');
 const tagEl=[...$('tags').children];
 function words(dt){
-  const on=V.filter(v=>(tags||v.held)&&(v.amp>.12||v.held));
+  const on=V.filter(v=>O.form>.6&&(tags||v.held)&&(v.amp>.12||v.held));
   const spots=on.map(v=>{const[x,y,k]=toScreen(v.x,v.y,v.z);return{v,x:x+(v.x>=0?1:-1)*v.r*k*1.05,y}}).sort((a,b)=>a.y-b.y);
   for(let i=1;i<spots.length;i++)spots[i].y=max(spots[i].y,spots[i-1].y+50);
   tagEl.forEach((e,i)=>{const s=spots.find(s=>s.v.i===i);e.hidden=!s;if(!s)return;
@@ -597,7 +604,7 @@ function words(dt){
   V.forEach((v,i)=>{const f=pitch(v),[b,s]=tagEl[i].children;b.textContent=`${noteName(f)}, ${f.toFixed(1)} Hz`;
     s.textContent=TYPES[v.type].name+', '+(v.beat<1?`throbs every ${(1/v.beat).toFixed(1)} s`:`throbs ${v.beat.toFixed(1)}× a second`)});
   const n=V.filter(v=>v.amp>.12).length,m=O.tense<.2?'at ease':O.tense<.45?'uneasy':O.tense<.7?'tense':'bristling';
-  $('state').textContent=!awake?'Asleep. Press Wake to hear it.':O.mut>.35?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.`;
+  $('state').textContent=!awake?'Resting. Press Wake to bring him back.':O.mut>.35?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.`;
   const css=c=>'rgb('+c.map(x=>Math.round(x**(1/2.2)*255))+')';
   document.documentElement.style.setProperty('--deep',css(O.col[0]));
   document.documentElement.style.setProperty('--hot',css(O.col[3]));
@@ -636,7 +643,7 @@ for(const e of['pointermove','pointerdown','keydown','focusin'])addEventListener
 cv.addEventListener('pointerdown',e=>{
   if(held)return;
   let v=null,b=1.15;
-  for(const u of V){if(u.amp<.1)continue;const[x,y,k]=toScreen(u.x,u.y,u.z),d=Math.hypot(e.clientX-x,e.clientY-y)/(max(u.r*k,26));if(d<b-(u.z>0?0:.25)){b=d;v=u}}
+  for(const u of V){if(u.amp*O.form<.1)continue;const[x,y,k]=toScreen(u.x,u.y,u.z),d=Math.hypot(e.clientX-x,e.clientY-y)/(max(u.r*k,26));if(d<b-(u.z>0?0:.25)){b=d;v=u}}
   const[wx,wy]=toWorld(e.clientX,e.clientY,v?v.z:0);
   const far=O.c.map(c=>Math.hypot(wx-c[0],wy-c[1])),half=O.two&&far[1]<far[0]?1:0;
   if(!v&&far[half]>1.05)return;
@@ -651,8 +658,8 @@ cv.addEventListener('pointermove',e=>{
   if(!held.moved)return;
   const v=held.v,[x,y]=toWorld(e.clientX,e.clientY,v?v.z:0),dx=x-held.wx,dy=y-held.wy;
   if(v){v.dx=clamp(held.ox+dx,-3.2,3.2);v.dy=clamp(held.oy+dy,-2.1,2.1);v.bend=clamp((v.dy-held.oy)*7,-12,12);v.pull=clamp(Math.hypot(dx,dy)-.15,0,1.8)}
-  else if(!held.done&&O.two&&(held.half?-dx:dx)>1.3){held.done=true;rejoin()}      // push one half into the other
-  else if(!held.done&&!O.two&&abs(dx)>1.45){held.done=true;divide()}              // yank hard enough and it tears
+  else if(!held.done&&awake&&O.two&&(held.half?-dx:dx)>1.3){held.done=true;rejoin()}      // push one half into the other
+  else if(!held.done&&awake&&!O.two&&abs(dx)>1.45){held.done=true;divide()}              // yank hard enough and it tears
   else if(!held.done){O.lean.x=clamp(dx*.4,-.5,.5);O.lean.y=clamp(dy*.4,-.5,.5);O.push.b=clamp(held.b+dy*.5,-.7,.7);O.push.g=clamp(held.g+abs(dx)*.5,0,.8)}
 });
 function drop(e){
@@ -667,7 +674,8 @@ cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 const toggle=()=>awake?rest():wake();
 const label=()=>{tags=!tags;$('tagBtn').setAttribute('aria-pressed',tags)};
 const full=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='Full screen is blocked here'}};
-$('play').onclick=toggle;$('mutate').onclick=mutate;$('split').onclick=()=>O.two?rejoin():divide();$('tagBtn').onclick=label;$('full').onclick=full;
+$('play').onclick=toggle;const rouse=f=>()=>{if(!awake)wake();f()};               // disturbing him wakes him
+$('mutate').onclick=rouse(mutate);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=label;$('full').onclick=full;
 $('tune').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('tune').setAttribute('aria-expanded',!p.hidden)};
 if(!document.fullscreenEnabled)$('full').hidden=true;
 for(const k in DEF)$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();show();
@@ -682,7 +690,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
   const k=e.key.toLowerCase();
   if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
-  else if(k==='m')mutate();else if(k==='s')$('split').click();else if(k==='l')label();else if(k==='f')full();
+  else if(k==='m')$('mutate').click();else if(k==='s')$('split').click();else if(k==='l')label();else if(k==='f')full();
   else if(k==='escape'&&!$('panel').hidden)$('tune').click();
   else if(k>='1'&&k<='4')strike(V[k-1]);
 });
