@@ -24,7 +24,7 @@ Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split o
 
 ## You and the entity
 
-The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, its tone turns gritty, harsh and shaky, it flushes red, bristles, and shrinks from your hand. Pet it by moving the mouse gently over its body, or by rubbing it with a finger, and it calms down and starts to trust you. Once it does, its sound turns warmer, and it glows, leans toward you and purrs. The fonder it gets, the more it sings: small glowing droplets bud off and circle it, each one a harmony to the notes it's playing. Some are held in a soft chorus. Others are plucked, and each echo comes back as another note of the harmony.
+The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, its tone turns gritty, harsh and shaky, it flushes red, bristles, and shrinks from your hand. Pet it by moving the mouse gently over its body, or by rubbing it with a finger, and it calms down and starts to trust you. Once it does, its sound turns warmer, and it glows, leans toward you and purrs. The fonder it gets, the more it sings: small glowing droplets bud off and circle it, each one a harmony to the notes it's playing. Some are held in a soft chorus. Others are plucked, and each echo comes back as another note of the harmony. While it sings, pearly colors ripple through its skin, spreading from each droplet.
 
 Torment it for about a minute and it can turn **hostile**: its skin flashes warning colors like an octopus, it comes at your hand, and the music falls apart (**note:** pulsing colors and sudden sounds). It won't settle alone, but patient petting or a rest will bring it back.
 
