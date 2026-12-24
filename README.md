@@ -22,6 +22,12 @@ Press **Wake** to start. Headphones or decent speakers help, because the lowest 
 
 Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split or rejoin, `L` labels, `F` full screen, `1` to `4` strike a voice.
 
+## You and him
+
+He remembers how he's treated. Pester him, stretch him or tear him and he gets rattled: his notes go sour, he bristles, and he shrinks from your hand. Move slowly across his body to stroke him, and he calms down and starts to trust you. Once he does, he leans toward you and purrs.
+
+Being rattled fades in a minute or two. Trust lasts between visits, stored only in your browser. With **Temper** at Serene, nothing bothers him.
+
 ## Read the blob
 
 | You see | You hear |
