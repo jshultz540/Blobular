@@ -26,7 +26,7 @@ Keys: `Space` wake or rest, `M` mutate, `B` morph, `U` undo a morph, `S` split o
 
 The entity remembers how it's treated. Pester it, stretch it or tear it and it gets rattled: its notes go sour, its tone turns gritty, harsh and shaky, it flushes red, bristles, and shrinks from your hand. Pet it by moving the mouse gently over its body, or by rubbing it with a finger, and it calms down and starts to trust you. Once it does, its sound turns warmer, and it glows, leans toward you and purrs. The fonder it gets, the more it sings: small glowing droplets bud off and circle it, each one a harmony to the notes it's playing. Some are held in a soft chorus. Others are plucked, and each echo comes back as another note of the harmony.
 
-Torment it for a few minutes and it can turn **hostile**: its skin flashes warning colors like an octopus, it comes at your hand, and the music falls apart (**note:** pulsing colors and sudden sounds). It won't settle alone, but patient petting or a rest will bring it back.
+Torment it for about a minute and it can turn **hostile**: its skin flashes warning colors like an octopus, it comes at your hand, and the music falls apart (**note:** pulsing colors and sudden sounds). It won't settle alone, but patient petting or a rest will bring it back.
 
 Under the name you can read how it feels right now and how much it trusts you. Being rattled fades in a minute or two. Trust lasts between visits, stored only in your browser. With **Temper** at Serene, nothing bothers it.
 

@@ -203,12 +203,12 @@ vec3 hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);retu
 /* warning colours, as a squid or octopus does it: sacs of pigment in the skin that swell and shrink.
    c is a place on the body measured from its lobes, so the sacs ride along when it moves. Returns the pigment; bump leans the skin over each sac */
 vec3 warning(vec3 c,vec3 fromHit,out vec3 bump,out float shine){
-  vec3 g=c*7.5,cell=floor(g),near=vec3(0.),id=vec3(0.);float best=9.;
+  vec3 g=c*10.5,cell=floor(g),near=vec3(0.),id=vec3(0.);float best=9.;
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
     vec3 o=cell+vec3(float(x),float(y),float(z)),h=hash3(o+40.),d=o+.15+.7*h-g;float l=dot(d,d);
     if(l<best){best=l;near=d;id=h;}
   }
-  best=sqrt(best);vec3 at=(g+near)/7.5;                                                   // the whole sac answers together
+  best=sqrt(best);vec3 at=(g+near)/10.5;                                                   // the whole sac answers together
   float bands=sin(dot(at,vec3(1.2,3.4,.9))+.8*sin(at.x*3.)-sig.x+id.x*.7);
   float rings=sin(length(fromHit+(at-c))*5.5-sig.x*1.15+id.y*.6);
   float each=sin(sig.x*.7+id.z*6.283);
@@ -424,7 +424,9 @@ function feel(dt){
   B.stir*=exp(-dt/(awake?45*(1-.35*B.trust):12)); if(S.temper<.12)B.stir*=exp(-dt/2);
   if(on){B.stir=max(0,B.stir-.11*dt);warm(.007*dt);B.kind+=.07*dt}
   if(awake){
-    if(B.stir>.6&&!on)warm(-.0085*dt); else if(B.stir<.1)warm(.00035*dt);                       // quiet company counts too
+    // kept furious, it loses patience faster the further it has gone; once hostile it holds there
+    if(B.stir>.6&&!on){if(!B.hostile)B.trust=max(-1,B.trust-(B.trust>-.1?.0085*(1+B.trust):B.trust>-.35?.011:.022)*dt)}
+    else if(B.stir<.1)warm(.00035*dt);                       // quiet company counts too
     if(held?.v)rattle((max(0,held.v.pull-.5)*.09+sour()*.03)*dt);                         // being held stretched
   }
   // hostile: past wary there is no more shrinking away. It will not settle by itself; patience or a rest brings it back
@@ -557,8 +559,10 @@ function chaos(dt){
   if(O.rage<.35||!awake)return;
   R.next-=dt;R.split-=dt;R.key-=dt;
   if(R.key<=0){                                                                          // the key drops out from under everything
-    R.key=span(6,14);O.rootMul=clamp(O.rootMul*pick([16/15,15/16,45/32,32/45,6/5,5/6]),.72,1.4);
-    V.forEach(v=>{v.glide=span(.2,.9);choose(v);v.want=1});O.mut=max(O.mut,.8);slash(1);
+    R.key=span(2.2,5);R.count=(R.count||0)+1;
+    if(S.mood<0&&random()<.5){let m;do m=random()*4|0;while(m===O.mood);O.mood=m}         // moods and voices left to wander are thrown around too
+O.rootMul=clamp(O.rootMul*pick([16/15,15/16,45/32,32/45,6/5,5/6]),.72,1.4);
+    V.forEach(v=>{v.glide=span(.15,.7);if(random()<.6)retype(v);choose(v);v.want=1});O.mut=max(O.mut,.8);slash(1);
   }
   if(R.next>0)return;R.next=span(.3,1.5)/O.rage;
   const x=random();
@@ -1041,7 +1045,7 @@ function drop(e){
   if(!held||e.pointerId!==held.id)return;
   const{v,moved,wx,wy,half}=held;held=null;cv.classList.remove('held');
   if(v)v.held=false;
-  if(!moved&&e.type==='pointerup'&&awake){const n=secs(),g=n-B.tapAt;B.tapAt=n;if(g<1.3)rattle(.13);else if(g>3&&B.stir<.3)warm(.012)}   // one tap is hello, ten is a nuisance
+  if(!moved&&e.type==='pointerup'&&awake){const n=secs(),g=n-B.tapAt;B.tapAt=n;if(g<1.3){rattle(.13);if(B.trust<-.3&&S.temper>=.12)B.trust=max(-.9,B.trust-.006)}else if(g>3&&B.stir<.3)warm(.012)}   // one tap is hello, ten is a nuisance
   if(!moved&&e.type==='pointerup')strike(v,1,v?undefined:{x:wx,y:wy,z:.7,b:half});
   else if(v&&moved)settle(v);
 }
