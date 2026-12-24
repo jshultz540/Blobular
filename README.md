@@ -29,10 +29,13 @@ Keys: `Space` wake or rest, `M` mutate, `S` split or rejoin, `L` labels, `F` ful
 | Spikes | Clashing notes. If it stays angry too long, it splits. |
 | Two bodies | Two keys, one on each side |
 | Skin | The voice type: Round, Choir, Glass, Bowed, Flute, Growl, Hum or Tide |
-| Waterline | The filter cutoff. The dark side is what's removed. |
-| Ghost outlines | Delay repeats |
+| Smooth and dark | The filter closing. Fine detail goes first, then the larger bumps. |
+| Hollow shell | The filter removing the lows |
+| Glowing ripples | Resonance: broad when the cutoff is low, fine when it's high |
+| Ghosts | Delay repeats, showing where the body was that long ago |
 | Shimmer | Chorus |
-| Grain and haze | Distortion and reverb |
+| Fog in the room | Reverb |
+| Grain | Distortion |
 
 **Shape** opens scenes, moods, voice types, the filter, effects and a sleep timer.
 
