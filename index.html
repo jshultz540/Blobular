@@ -25,7 +25,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 canvas.held{cursor:grabbing}
 header{position:fixed;left:24px;top:20px;pointer-events:none}
 h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
-#state{margin:4px 0 0;max-width:min(46ch,calc(100vw - 48px))}
+#state{font-variant-numeric:tabular-nums;margin:4px 0 0;max-width:min(46ch,calc(100vw - 48px))}
+#states{margin:2px 0 0;opacity:.8}
 .fade{transition:opacity .9s}
 .rest .fade{opacity:0}
 .rest,.rest canvas{cursor:none}
@@ -34,7 +35,8 @@ h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
 #msg{position:fixed;inset:auto 24px 100px;text-align:center;pointer-events:none}
 </style>
 <canvas id="view" aria-label="A glowing blob with one lobe for each voice of the drone. Drag a lobe to bend its pitch."></canvas>
-<header class="fade"><h1>Blobular</h1><p id="state">Resting. Press Wake to bring it back.</p></header>
+<header class="fade"><h1>Blobular</h1><p id="state">Resting. Press Wake to bring it back.</p>
+<p id="states"></p></header>
 <div id="tags" aria-hidden="true"></div>
 <p id="msg" hidden></p>
 
@@ -51,6 +53,11 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 #panel input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--hot);font-size:16px}
 #panel h2{font-size:18px;margin:22px 0 4px}
 #panel h2:first-child{margin-top:0}
+#panel summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:500;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+#panel summary::-webkit-details-marker{display:none}
+#panel summary::after{content:'';width:9px;height:9px;margin-right:6px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#panel details[open] summary::after{transform:rotate(-135deg)}
+#panel details{margin:0}#panel details[open]{padding-bottom:16px}#main{margin-bottom:18px}
 #panel dl{margin:0;font-size:15px}
 #panel dt{font-weight:700;margin-top:8px}
 #panel dd{margin:0}
@@ -75,19 +82,28 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <button id="tagBtn2" aria-pressed="false">Show labels</button>
 <label for="scene">Scene<select id="scene"></select></label>
 <label for="mood">Mood<select id="mood"><option value="-1">Wander between them</option><option value="0">Still: open fifths</option><option value="1">Warm: major</option><option value="2">Shadow: minor</option><option value="3">Strange: dissonant</option></select></label>
+<div id="main"></div>
+<details><summary>Voices, key and pace</summary>
 <label for="all">Voice type<select id="all"></select></label>
 <div id="kinds"></div>
-<div id="main"></div>
-<h2>Tone</h2><div id="tone"></div>
-<h2>Filter</h2>
+<div id="voice"></div>
+</details>
+<details><summary>Tone and filter</summary>
+<div id="tone"></div>
 <label for="ftype">Keeps<select id="ftype"><option value="0">Lows, removes highs</option><option value="1">A band around the cutoff</option><option value="2">Highs, removes lows</option></select></label>
 <div id="filt"></div>
-<h2>Effects</h2><div id="fx"></div>
-<h2>Picture and sleep</h2>
+</details>
+<details><summary>Effects</summary>
+<div id="fx"></div>
+</details>
+<details><summary>Sleep, picture and reset</summary>
 <label for="sleep">Fall asleep after<select id="sleep"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+<label for="dream">While it rests<select id="dream"><option value="1">Let it murmur in its sleep</option><option value="0">Keep it silent</option></select></label>
 <label for="quality">Picture<select id="quality"><option value="0">Automatic detail</option><option value="0.45">Light on battery</option><option value="1.5">Sharpest</option></select></label>
 <button id="reset">Reset all</button>
-<h2>Play it by hand</h2>
+</details>
+<h2>Get to know it</h2>
+<details><summary>Play it by hand</summary>
 <dl>
 <dt>Pull a lobe</dt><dd>Up or down bends its pitch, further out makes it throb faster. Let go and it settles on the nearest note that fits.</dd>
 <dt>Pull the body</dt><dd>Up to open the filter and brighten, sideways for rougher. Yank it hard sideways and it tears in two.</dd>
@@ -96,16 +112,21 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <dt>Split</dt><dd>Two bodies, each in its own key and on its own side. Push one into the other to rejoin them.</dd>
 <dt>Tap</dt><dd>Strikes a note and sends a ripple through it.</dd>
 </dl>
-<h2>You and the entity</h2>
+</details>
+<details><summary>You and the entity</summary>
 <dl>
-<dt>It remembers</dt><dd>Poke it over and over, stretch it or tear it and it gets rattled: its notes go sour, it bristles and it shrinks from your hand. Keep going and it stops trusting you.</dd>
+<dt>Feeling and trust</dt><dd>Feeling is right now, and changes in seconds. Trust is what it has learned about you, and changes slowly.</dd>
+<dt>It remembers</dt><dd>Poke it over and over, stretch it or tear it and it gets rattled: its notes go sour, its tone turns gritty, harsh and shaky, it flushes red, bristles and shrinks from your hand. Keep going and it stops trusting you.</dd>
+<dt>Hostile</dt><dd>Keep tormenting an entity that is already wary and it turns on you. Its skin flashes warning colours like an octopus, rippling out from wherever it lashes. It comes at your hand and the music falls apart, and it will not calm down alone. Pet it patiently, or let it rest.</dd>
 <dt>Pet it</dt><dd>Move the mouse gently over its body, or rub it back and forth with a finger. That calms it and earns trust. Quiet company helps too, just more slowly.</dd>
-<dt>Trust</dt><dd>When it trusts you it leans toward you, purrs, and is harder to upset. Trust lasts between visits, in this browser only.</dd>
+<dt>Trust</dt><dd>When it trusts you its sound turns warmer and softer, it glows, leans toward you, purrs, and is harder to upset. Then it starts to sing: each small droplet circling it is a harmony, up to three as it grows fonder. Some notes are held. Others are plucked, and the droplet hops as each echo answers with another note. The Harmonies slider sets how loud. Trust lasts between visits, in this browser only.</dd>
 </dl>
 <button id="forget">Make it forget me</button>
-<h2>Read the blob</h2>
+</details>
+<details><summary>Read the blob</summary>
 <dl>
 <dt>Orb</dt><dd>The entity is resting. Wake returns it to the shape it left.</dd>
+<dt>Dreams</dt><dd>Colours drift inside while it sleeps, and it may murmur. A kind day brings soft colours and lullabies. A rough one brings dark, smouldering colours and muttering. It falls silent after ten minutes.</dd>
 <dt>Lobes</dt><dd>One per voice. Low notes are large and slow, and sit at the bottom.</dd>
 <dt>Skin</dt><dd>The voice type. Round is smooth, Choir is velvet folds, Glass is clear, Bowed is ridged, Flute is wrinkled like coral, Growl is lumpy and gnarled, Hum is soft and matte, Tide is misty.</dd>
 <dt>Filter</dt><dd>Closing it smooths the body and darkens it, fine detail first. Keeping only highs hollows it into a shell. Resonance raises glowing ripples: broad when the cutoff is low, fine when it is high.</dd>
@@ -117,15 +138,19 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <dt>Fog</dt><dd>Reverb: the room behind the body. It lights up with a note and fades slowly.</dd>
 <dt>Grain</dt><dd>Distortion.</dd>
 </dl>
-<h2>Keys</h2>
+</details>
+<details><summary>Keys</summary>
 <dl><dd>Space wakes or rests, M mutates, B morphs, U undoes a morph, S splits or rejoins, L shows labels, F fills the screen, 1 to 4 strike a voice.</dd></dl>
+</details>
 </section>
 
 <script id="fs" type="x-shader">
 precision highp float;
 uniform vec2 res; uniform float t,tense,bright,grit,space,wob;
 uniform vec4 lobe[4],look[4];   // look: ridges, pores, glassy(+) or velvet(-), crags
- uniform vec4 core,core2,hitAges,hitAmps; uniform vec4 past[18],filt; uniform vec3 echo; uniform float chorus,ripF,tail;
+ uniform vec4 core,core2,hitAges,hitAmps; uniform vec4 past[18],filt,drop[3]; uniform vec3 echo; uniform float chorus,ripF,tail,flush,bliss,rage; uniform vec4 sig;   // sig: phase of the warning waves, then how much of each pattern
+uniform vec4 dream;   // dream: depth, sweetness, how lit by a murmur, twitch
+
   // past: where the body was one, two and three delay times ago. filt: fine detail kept, middle detail kept, hollowness, resonance
   uniform vec4 glow; uniform vec3 hit;
 uniform vec3 cDeep,cCool,cMid,cHot;
@@ -134,6 +159,7 @@ float hash(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+
 float base(vec3 p){
   float d=smin(length(p-core.xyz)-core.w,length(p-core2.xyz)-core2.w,.48);
   for(int i=0;i<4;i++) d=smin(d,length(p-lobe[i].xyz)-lobe[i].w,.48);
+  for(int i=0;i<3;i++) d=smin(d,length(p-drop[i].xyz)-drop[i].w,.2);
   return d;
 }
 vec4 skin(vec3 p){vec4 k=vec4(0.);for(int i=0;i<4;i++)k+=look[i]*smoothstep(.42,-.05,length(p-lobe[i].xyz)-lobe[i].w);return clamp(k,-1.,1.);}
@@ -157,9 +183,30 @@ float map(vec3 p){
   float fineSkin=max(k.x,0.)*.017*sin(p.y*25.+f*3.+p.x*4.)-k.y*pore*.11;
   vec3 g=p*ripF+t*.12;
   float ring=dot(sin(g),cos(g.zxy))*filt.w*min(.055,.3/ripF);
-  return d-f*wob*(1.-.5*filt.z)-s*s*s*tense*.34*filt.y-w-fineSkin*filt.x-(skinny-fineSkin)*mix(filt.y,1.,.15)-ring;
+  return d-f*(wob*(1.-.5*filt.z)+dream.w*.07)-s*s*s*tense*.34*filt.y-w-fineSkin*filt.x-(skinny-fineSkin)*mix(filt.y,1.,.15)-ring;
 }
 float beside(vec3 ro,vec3 rd,vec4 b){return length(cross(b.xyz-ro,rd))-b.w;}   // how far a ray passes from a ball
+vec3 hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+/* warning colours, as a squid or octopus does it: sacs of pigment in the skin that swell and shrink.
+   c is a place on the body measured from its lobes, so the sacs ride along when it moves. Returns the pigment; bump leans the skin over each sac */
+vec3 warning(vec3 c,vec3 fromHit,out vec3 bump,out float shine){
+  vec3 g=c*7.5,cell=floor(g),near=vec3(0.),id=vec3(0.);float best=9.;
+  for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
+    vec3 o=cell+vec3(float(x),float(y),float(z)),h=hash3(o+40.),d=o+.15+.7*h-g;float l=dot(d,d);
+    if(l<best){best=l;near=d;id=h;}
+  }
+  best=sqrt(best);vec3 at=(g+near)/7.5;                                                   // the whole sac answers together
+  float bands=sin(dot(at,vec3(1.2,3.4,.9))+.8*sin(at.x*3.)-sig.x+id.x*.7);
+  float rings=sin(length(fromHit+(at-c))*5.5-sig.x*1.15+id.y*.6);
+  float each=sin(sig.x*.7+id.z*6.283);
+  float s=smoothstep(-.35,.75,bands*sig.y+rings*sig.z+each*sig.w);
+  float open=mix(.16,.66,s),sac=1.-smoothstep(open-.13,open+.02,best);
+  float edge=exp(-pow((best-open*.8)/.085,2.))*smoothstep(.3,.9,s)*step(.45,id.x);        // only some carry the blue ring
+  vec3 skin=mix(vec3(.05,.012,.022),vec3(.2,.03,.035),s*.6);
+  vec3 pigment=mix(vec3(.36,.02,.02),mix(vec3(1.,.2,.05),vec3(1.,.84,.6),id.y),s);
+  bump=-near*sac*(.25+.55*s);shine=edge;
+  return mix(skin,pigment,sac)*(1.-edge)+vec3(.03,.5,1.15)*edge;
+}
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*res)/min(res.x,res.y)*2.;
   vec3 ro=vec3(0.,0.,5.), rd=normalize(vec3(uv,-2.2));
@@ -175,6 +222,7 @@ void main(){
   // the halo is measured from the whole outline at once, so it stays whole when a lobe comes off
   float near=smin(beside(ro,rd,core),beside(ro,rd,core2),.48);
   for(int i=0;i<4;i++) near=smin(near,beside(ro,rd,lobe[i]),.48);
+  for(int i=0;i<3;i++) near=smin(near,beside(ro,rd,drop[i]),.2);
   vec3 q=ro+rd*m;
   // each voice tints the flesh around it, and lights it when it swells
   vec3 tint=mix(cMid,cCool,.35); float sum=1., lit=.35;
@@ -185,15 +233,22 @@ void main(){
     vec3 c=h<.5?mix(cCool,cMid,h*2.):mix(cMid,cHot,h*2.-1.);
     tint+=c*w; sum+=w; lit+=g*w*.32;
   }
+  for(int i=0;i<3;i++){                                    // harmonies: little lights of their own
+    float w=7.*exp(-9.*max(on?length(q-drop[i].xyz)-drop[i].w:beside(ro,rd,drop[i]),0.))*smoothstep(.02,.1,drop[i].w);
+    tint+=mix(cHot,vec3(1.),.35)*w;sum+=w;lit+=w*.22;
+  }
   tint/=sum; lit/=(.6+.4*sum*.35);
+  tint=mix(tint,vec3(1.,.07,.035)*(.75+.5*dot(tint,vec3(.33))),flush*.6);      // it flushes when upset
+  tint=mix(tint,tint*.8+cHot*.35,bliss*.6); lit+=bliss*.55;                     // and glows when content
   vec3 col;
   // reverb is the room: slow fog behind the body that catches its light and lets go of it slowly
+  bg*=1.-.9*rage;
   vec2 a=uv*1.3+vec2(t*.035,-t*.02);
   a+=.55*sin(a.yx*1.7+vec2(t*.06,1.+t*.045)); a+=.35*sin(a.yx*3.1+vec2(2.,-t*.07));
   float fog=.5+.5*sin(a.x*1.6+a.y*.7)*sin(a.y*1.9-a.x*.5);
-  float room=space*sqrt(space)*exp(-dot(uv,uv)*mix(1.6,.22,space))*(.5+.6*fog)*tail;
+  float room=space*sqrt(space)*exp(-dot(uv,uv)*mix(1.6,.22,space))*(.5+.6*fog)*tail*(1.-.85*rage);
   vec3 air=bg+mix(mix(cCool,cMid,fog*.6),tint,.35)*room*.5;
-  air+=tint*exp(-max(near,0.)*9.)*.2*(.5+lit);            // the body's own light stays close to the skin
+  air+=tint*exp(-max(near,0.)*mix(9.,3.2,bliss))*(.2+.12*bliss)*(.5+lit)*(1.-.55*rage);            // the body's own light stays close to the skin
   for(int n=0;n<3;n++){                                   // delay: soft ghosts of where the body was, so they trail when it moves
     float g=smin(beside(ro,rd,past[n*6]),beside(ro,rd,past[n*6+1]),.48);
     for(int i=2;i<6;i++) g=smin(g,beside(ro,rd,past[n*6+i]),.48);
@@ -203,9 +258,15 @@ void main(){
   if(on){
     vec2 e=vec2(1.,-1.)*.006;
     vec3 n=normalize(e.xyy*map(q+e.xyy)+e.yyx*map(q+e.yyx)+e.yxy*map(q+e.yxy)+e.xxx*map(q+e.xxx));
-    float rough=grit*grit*filt.x;
+    float rough=grit*grit*filt.x*(1.-.85*rage);
     float g=hash(floor(q*70.))-.5;
     n=normalize(n+rough*.8*vec3(g,hash(floor(q.zxy*70.))-.5,hash(floor(q.yzx*70.))-.5));
+    float ring=0.;
+    if(rage>.01){
+      vec3 mid=core.xyz*.5+core2.xyz*.5*smoothstep(.05,.3,core2.w)*step(.4,distance(core.xyz,core2.xyz));float ws=.5+.5*smoothstep(.05,.3,core2.w)*step(.4,distance(core.xyz,core2.xyz));for(int i=0;i<4;i++){float w=smoothstep(.02,.2,lobe[i].w)*exp(-1.6*length(q-lobe[i].xyz));mid+=lobe[i].xyz*w;ws+=w;}
+      vec3 bump;vec3 warn=warning(q-mid/ws,q-hit,bump,ring);
+      n=normalize(n+bump*rage*.9);tint=mix(tint,warn,rage*.95);lit=mix(lit,.45,rage*.7);
+    }
     vec3 l=normalize(vec3(-.55,.8,.6));
     float dif=clamp(dot(n,l)*.5+.5,0.,1.);
     float fr=pow(1.-max(dot(n,-rd),0.),2.6);
@@ -217,7 +278,8 @@ void main(){
     col=mix(rich,tint,dif)*(dif*dif*dif*.95+.05);
     col+=rich*thin*.4;
     col+=mix(rich,cHot*tint,.4)*lit*pow(max(dot(n,-rd),0.),1.5)*(.2+bright*.9)*(1.1-.5*deepIn);
-    col+=mix(cHot,cCool,.5+.5*n.y)*fr*(.55+.35*bright);
+    col+=mix(cHot,cCool,.5+.5*n.y)*fr*(.55+.35*bright)*(1.-.8*rage);
+    col+=(tint*.35+vec3(.02,.3,.75)*ring)*rage;                                           // the colours carry a little light of their own
     vec4 k=skin(q); float glass=max(k.z,0.),velvet=max(-k.z,0.);
     float rim=1.-max(dot(n,-rd),0.);
     vec3 through=bg*.9+mix(tint,cHot,.3)*(.12+lit*.35*(.4+bright))*(.35+rim)+tint*.6*pow(max(dot(n,-l),0.),2.);
@@ -232,6 +294,20 @@ void main(){
     col*=mix(.5,1.,filt.y)*mix(.8,1.,filt.x);
     col=mix(col,bg*.85+tint*(rim*rim*1.1+.05)+col*.12,filt.z*.88);
     col+=mix(tint,cHot,.5)*smoothstep(.2,1.6,dot(sin(gy),cos(gy.zxy)))*filt.w*.45;
+    if(dream.x>.01){                                       // colours drifting inside the sleeping orb
+      float bad=clamp(-dream.y,0.,1.),good=clamp(dream.y,0.,1.);vec3 dc=vec3(0.);
+      for(int j=0;j<3;j++){
+        vec3 u=(q+rd*(.15+.38*float(j)))*mix(1.9,3.,bad)+vec3(t*.13,-t*.09,t*.11)*(1.+1.6*bad);
+        u+=.9*sin(u.yzx*1.4+float(j));
+        float v=.5+.5*sin(u.x+1.3*sin(u.y*1.3))*sin(u.z*1.2+u.y*.8),w=.5+.5*sin(u.y*1.5-u.z+2.*v);
+        vec3 pal=.62+.38*cos(6.283*(v*.55+w*.3+t*.012+vec3(0.,.3,.62)));                       // pastel when sweet
+        vec3 own=mix(mix(cCool,cMid,v),cHot,w*w*.7);
+        vec3 ill=mix(cDeep*.7,vec3(.75,.06,.05),smoothstep(.55,.95,v))+cCool*.25*w;            // smouldering when not
+        dc+=mix(mix(own,own*.45+pal*.6,.25+.6*good),ill,bad)*(.25+.9*v*v)/(1.+.6*float(j));
+      }
+      dc=dc*(.42+.4*dream.z)+mix(cHot,vec3(1.),.3)*pow(rim,3.)*.55+vec3(1.)*sp*.35;
+      col=mix(col,dc,dream.x*.9);
+    }
     col*=1.+g*rough*.9;
     col=mix(col,air,space*.08+smoothstep(4.6,6.6,m)*.35);
   } else col=air;
@@ -274,15 +350,15 @@ const TYPES=[
 
 /* ---------- settings, remembered in this browser ---------- */
 // id, label, min, max, starting value, section
-const SL=[['volume','Volume',0,1,.7,'main'],['root','Root pitch',36,98,55,'main'],['pace','Pace of change',.25,4,1,'main'],['temper','Temper',0,1,.45,'main'],
+const SL=[['volume','Volume',0,1,.7,'main'],['temper','Temper',0,1,.45,'main'],['song','Harmonies',0,1,.6,'main'],['root','Root pitch',36,98,55,'voice'],['pace','Pace of change',.25,4,1,'voice'],
  ['bright','Brightness',0,1,.45,'tone'],['grit','Grit',0,1,.15,'tone'],
  ['filter','Cutoff',0,1,.8,'filt'],['res','Resonance',0,1,.15,'filt'],['sweep','Slow sweep',0,1,.25,'filt'],
  ['chorus','Chorus',0,1,.25,'fx'],['delay','Delay',0,1,.15,'fx'],['dtime','Delay time',.12,1.5,.6,'fx'],['dfb','Delay repeats',0,.85,.45,'fx'],['space','Reverb',0,1,.55,'fx']];
-const DEF={mood:-1,sleep:0,quality:0,k0:-1,k1:-1,k2:-1,k3:-1,ftype:0}; SL.forEach(s=>DEF[s[0]]=s[4]);
+const DEF={mood:-1,sleep:0,quality:0,k0:-1,k1:-1,k2:-1,k3:-1,ftype:0,dream:1}; SL.forEach(s=>DEF[s[0]]=s[4]);
 const S={...DEF};
 try{const o=JSON.parse(localStorage.getItem('drone-organism')||'{}');for(const k in DEF)if(Number.isFinite(o[k]))S[k]=o[k]}catch{}
 const save=()=>{try{localStorage.setItem('drone-organism',JSON.stringify(S))}catch{}};
-for(const sec of['main','tone','filt','fx'])$(sec).innerHTML=SL.filter(s=>s[5]===sec).map(([k,n,a,b])=>`<label for="${k}">${n}<output id="${k}-o"></output><input id="${k}" type="range" min="${a}" max="${b}" step="${(b-a)/200}"></label>`).join('');
+for(const sec of['main','voice','tone','filt','fx'])$(sec).innerHTML=SL.filter(s=>s[5]===sec).map(([k,n,a,b])=>`<label for="${k}">${n}<output id="${k}-o"></output><input id="${k}" type="range" min="${a}" max="${b}" step="${(b-a)/200}"></label>`).join('');
 const opts=TYPES.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
 $('all').innerHTML='<option value="-1">Let each voice wander</option>'+opts+'<option value="9" hidden>Mixed, set below</option>';
 $('kinds').innerHTML=['Lowest','Second','Third','Highest'].map((n,i)=>`<label for="k${i}">${n}<select id="k${i}"><option value="-1">Wander</option>${opts}</select></label>`).join('');
@@ -290,44 +366,70 @@ const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const noteName=f=>{const n=Math.round(69+12*log2(f/440));return NOTE[(n%12+12)%12]+(Math.floor(n/12)-1)};
 const cutHz=x=>60*2**(clamp(x)*8), hz=f=>f<1000?f.toFixed(0)+' Hz':(f/1000).toFixed(1)+' kHz';
 const say=k=>k==='root'?`${noteName(S.root)}, ${S.root.toFixed(0)} Hz`:k==='pace'?S.pace.toFixed(1)+'×':k==='dtime'?S.dtime.toFixed(2)+' s':k==='temper'?(S.temper<.12?'Serene':S.temper<.35?'Gentle':S.temper<.6?'Moody':S.temper<.85?'Touchy':'Volatile'):k==='filter'?hz(cutHz(S.filter)):Math.round(S[k]*100)+'%';
-const show=()=>{for(const k in DEF)$(k).value=S[k];SL.forEach(s=>$(s[0]+'-o').textContent=say(s[0]));
+const show=()=>{for(const k in DEF)if($(k)!==document.activeElement||$(k).tagName!=='SELECT'||+$(k).value===S[k])$(k).value=S[k];   // never pull a menu out from under someone
+  SL.forEach(s=>$(s[0]+'-o').textContent=say(s[0]));
   $('all').value=[1,2,3].every(i=>S['k'+i]===S.k0)?S.k0:9};
 show();
 
 /* ---------- the bond: how it feels about whoever is touching him ----------
    stir: rattled right now, 0 to 1, gone in a minute or two. trust: -1 wary to 1 fond, slow, kept in this browser between visits */
-const B={stir:0,trust:0,stroke:0,strokeAt:-9,tapAt:-9,pushAt:-9,x:0,y:0,at:-9,dirty:0};
-const secs=()=>performance.now()/1000;
+const B={hostile:false,way:0,kind:0,rough:0,stir:0,trust:0,stroke:0,strokeAt:-9,tapAt:-9,pushAt:-9,x:0,y:0,at:-9,dirty:0};
+const secs=()=>performance.now()/1000, today=()=>{const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
 try{const o=JSON.parse(localStorage.getItem('blobular-bond')||'{}');
+  if(o.day===today()){B.kind=max(0,+o.kind||0);B.rough=max(0,+o.rough||0)}                       // how it was treated today, for its dreams
   if(Number.isFinite(o.trust)&&Number.isFinite(o.at)){const days=max(0,(Date.now()-o.at)/864e5);B.trust=clamp(o.trust,-1,1)*.5**(days/(o.trust<0?3:21))}}catch{}   // grudges fade in days, fondness in weeks
-const keepBond=()=>{try{localStorage.setItem('blobular-bond',JSON.stringify({trust:B.trust,at:Date.now()}))}catch{}};
+const keepBond=()=>{try{localStorage.setItem('blobular-bond',JSON.stringify({trust:B.trust,at:Date.now(),day:today(),kind:B.kind,rough:B.rough}))}catch{}};
 addEventListener('pagehide',keepBond);
-const rattle=x=>{if(S.temper>=.12)B.stir=clamp(B.stir+x*(1-.4*B.trust)*(.5+S.temper))};   // Serene never minds
+const rattle=x=>{if(S.temper>=.12){B.rough+=x;B.stir=clamp(B.stir+x*(1-.4*B.trust)*(.5+S.temper))}};   // Serene never minds
 const warm=x=>B.trust=clamp(B.trust+(x>0?x*(1-B.trust):x*(1+B.trust)),-1,1);
 const nerve=()=>S.temper<.12?S.temper:clamp(S.temper+.5*B.stir-.22*B.trust);              // its temper today: your setting, plus how you've treated it
-const FRET=[0,.55,-.45,.7];                                                              // where each voice strays when it is upset, in semitones
-const feeling=()=>B.stir>.75?'furious':B.stir>.45?'rattled':B.stir>.2?'restless':B.stroke>.5?(B.trust>.15?'purring':'calming down'):
-  B.trust>.5?'fond of you':B.trust>.15?'comfortable with you':B.trust<-.35?'wary of you':B.trust<-.1?'unsure of you':'';
+const FRET=[0,.75,-.6,.95];                                                              // where each voice strays when it is upset, in semitones
+const dreamTone=()=>clamp((B.kind-B.rough+.6*B.trust)/(B.kind+B.rough+.8),-1,1);          // -1 a bad night, 1 a sweet one
+const feelWord=()=>B.stir>.75?'furious':B.stir>.45?'rattled':B.stir>.2?'restless':B.stroke>.5?(B.trust>.15?'purring':'calming down'):
+  SONG.some(h=>h.out>.4)?'singing':O.bliss>.12?'content':'calm';
+// trust in words depends on where it stands and which way it is heading
+const trustWord=()=>{const t=B.trust;
+  if(B.way<0)return t>.5?'losing patience with you':t>-.05?'getting annoyed with you':t>-.35?'losing trust in you':'turning on you';
+  if(B.way>0)return t>.5?'fond of you':t>.15?'growing fond of you':t>-.05?'warming to you':t>-.35?'starting to forgive you':'slowly softening toward you';
+  return t>.5?'fond of you':t>.15?'comfortable with you':t>.03?'getting used to you':t>-.1?'still getting to know you':t>-.35?'unsure of you':'wary of you'};
+const asOne=()=>{                                  // "The entity is singing.", "The entity is rattled, but fond of you."
+  const say=x=>`The entity is ${x}.`,t=trustWord();if(!awake)return say(t);
+  if(O.rage>.5)return say(B.stroke>.5?'hostile, but hesitating':'hostile');
+  if(B.stir<=.2){
+    const purrs=B.stroke>.5&&B.trust>.15,sings=SONG.some(h=>h.out>.4);
+    if(purrs||sings)return say(purrs&&sings?'purring and singing':purrs?'purring':'singing');
+  }
+  const upset=B.stir>.2,good=B.way>0||(B.way===0&&B.trust>.03),still=t.startsWith('still');
+  const joint=still&&!upset?', ':upset&&good?(B.way===0||B.trust>.5?', but still ':', but '):!upset&&!good&&!still?', but ':', and ';
+  return say(feelWord()+joint+t)};
 function feel(dt){
+  B.ref=B.ref===undefined?B.trust:B.ref+(B.trust-B.ref)*ease(dt,9);const drift=B.trust-B.ref,edge=B.way?.006:.013;   // compared with a little while ago
+  B.way=abs(drift)<edge?0:Math.sign(drift);
   const now=secs(), on=awake&&now-B.strokeAt<.3;
   B.stroke+=((on?1:0)-B.stroke)*ease(dt,on?.8:1.2);
   B.stir*=exp(-dt/(awake?45*(1-.35*B.trust):12)); if(S.temper<.12)B.stir*=exp(-dt/2);
-  if(on){B.stir=max(0,B.stir-.11*dt);warm(.007*dt)}
+  if(on){B.stir=max(0,B.stir-.11*dt);warm(.007*dt);B.kind+=.07*dt}
   if(awake){
-    if(B.stir>.6)warm(-.005*dt); else if(B.stir<.1)warm(.00035*dt);                       // quiet company counts too
+    if(B.stir>.6&&!on)warm(-.0085*dt); else if(B.stir<.1)warm(.00035*dt);                       // quiet company counts too
     if(held?.v)rattle((max(0,held.v.pull-.5)*.09+sour()*.03)*dt);                         // being held stretched
   }
+  // hostile: past wary there is no more shrinking away. It will not settle by itself; patience or a rest brings it back
+  if(B.hostile?B.trust>-.5:B.trust<-.68)B.hostile=!B.hostile;
+  const mad=B.hostile&&S.temper>=.12;
+  if(mad&&awake&&!on)B.stir=max(B.stir,.62);
+  if(!awake&&B.trust<-.4)B.trust+=.004*dt;                                               // sleep takes the edge off a grudge
+  O.rage+=((mad&&awake?(on?.55:1):0)-O.rage)*ease(dt,mad?1.5:2.5);
   if((B.dirty+=dt)>10){B.dirty=0;keepBond()}
 }
 
 /* ---------- the organism: one state that both the sound and the picture read ---------- */
 const O={mood:S.mood<0?1:S.mood,rootMul:1,bright:.5,grit:.2,space:.5,tense:0,mut:0,age:0,nextMut:span(200,380),
   push:{b:0,g:0}, col:null, hit:{x:0,y:0,z:0,age:9}, lean:{x:0,y:0}, core:.72,
-  cut:.8,seen:.8,tail:.5,form:0,      // form: 0 curled into an orb, 1 fully itself
+  cut:.8,seen:.8,tail:.5,rage:0,edge:0,flush:0,bliss:0,cho:.25,duck:1,form:0,      // form: 0 curled into an orb, 1 fully itself
   filt:[1,1,0,0],ghosts:new Float32Array(72),echo:[0,0,0],past:[],two:false,split:0,sep:0,sv:0,sib:1.5,anger:0,heal:0,c:[[0,0],[0,0]],core2:.02};   // two: divided into a pair of bodies
 O.col=MOODS[O.mood].lin.map(c=>[...c]);
 const V=[0,1,2,3].map(i=>({i,ratio:1,f:55,amp:0,want:0,beat:.3,beatWant:.3,glide:4,timer:span(20,60)+i*14,phase:random()*TAU,
-  pulse:.5,ang:i*TAU/4+.6,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:.1,held:false,dx:0,dy:0,bend:0,pull:0,flash:0,type:0,look:[0,0,0,0]}));
+  pulse:.5,ang:i*TAU/4+.6,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:.1,held:false,dx:0,dy:0,bend:0,pull:0,flash:0,type:0,look:[0,0,0,0],wild:0}));
 const retype=v=>v.type=S['k'+v.i]>=0?min(TYPES.length-1,S['k'+v.i]):
   pick(TYPES.map((_,t)=>t).filter(t=>!V.some(u=>u!==v&&u.type===t)&&!(S.temper<.3&&(t===3||t===5))&&!(S.temper>.8&&t>5)));   // wandering voices avoid doubling up
 V.forEach(retype);V.forEach(v=>v.look=[...TYPES[v.type].look]);
@@ -341,7 +443,7 @@ function choose(v){
   if(v.i===0||(O.two&&v.i===1)){v.ratio=1}
   else{
     const taken=V.filter(u=>u!==v&&u.want>0).map(u=>u.ratio);
-    const all=m.notes.slice(0,max(2,Math.ceil(m.notes.length*(.4+.6*heat())))).map(n=>n*OCT[v.i]).filter(n=>!taken.includes(n)&&n!==1);
+    const all=m.notes.slice(0,max(m.notes.length>4?3:2,Math.ceil(m.notes.length*(.4+.6*heat())))).map(n=>n*OCT[v.i]).filter(n=>!taken.includes(n)&&n!==1);
     v.ratio=pick(all.length?all:[2*OCT[v.i]]);
   }
   v.beatWant=[span(.12,.35),span(.2,.6),span(.3,1),span(.4,1.6)][v.i]*(.35+.65*heat())*(1+max(0,nerve()-.6));
@@ -353,6 +455,7 @@ function mutate(){
   let r=O.rootMul*pick([4/3,3/2,9/8,3/4,8/9]); while(r>1.34)r/=2; while(r<.74)r*=2; O.rootMul=r;
   V.forEach(v=>{v.glide=span(1.5,5)*(3-2*heat());choose(v);if(random()<.7)retype(v);v.want=v.i===0||random()<.8?1:0;v.timer=span(35,90);
     if(!calm){v.vx+=span(-3,3);v.vy+=span(-2,2);v.vz+=span(-2,2)}});
+  SONG.forEach(h=>hush(h,span(3,7)));
   O.mut=.25+.75*heat(); O.nextMut=span(200,420);
   strike(null,.2+.6*heat());
 }
@@ -369,12 +472,129 @@ function rejoin(){
 function splitText(){$('split').textContent=O.two?'Rejoin':'Split'}
 /* tension of the notes sounding right now: simple ratios (3/2, 5/4) agree, complex or in-between ones clash */
 const RATIOS=[];for(let q=1;q<=32;q++)for(let p=q;p<=2*q;p++){let a=p,b=q;while(b)[a,b]=[b,a%b];if(a===1&&log2(p*q)<11)RATIOS.push([log2(p/q),log2(p%2?p:1)+log2(q%2?q:1)+.35*log2(p*q)])}
+function clash(f,g){                   // how badly two pitches disagree
+  let x=abs(log2(f/g));x-=Math.floor(x+1e-3);
+  let best=99;for(const[r,c]of RATIOS)best=min(best,c+abs(r-x)*1200/16);return best;
+}
+/* singing: when it is happy, up to three light voices join in. Each listens to what is sounding and picks a note that agrees */
+const SONG=[0,1,2].map(i=>({i,ratio:4,f:220,level:0,want:0,timer:1+i*2,ang:i*2.1,x:0,y:0,z:0,out:0,high:2,seq:null,clock:0,grp:null}));
+const hush=(h,wait)=>{h.want=0;h.seq=null;h.timer=wait;if(h.grp){h.grp.gain.setTargetAtTime(0,A.c.currentTime,.25);h.grp=null}};
+// the ear hears high notes louder, so they are played softer
+const tame=f=>clamp((290/f)**.85,.22,1.25);
+const REGISTER=[[105,260],[230,480],[230,480],[440,800]];      // low, middle (most often), high
+// notes of the mood that agree with everything sounding, best first
+function agreeing(lo,hi,but){
+  const heard=[...V.filter(v=>v.amp>.15).map(pitch),...SONG.filter(o=>o!==but&&o.want).map(o=>o.f)];
+  return [2,4,8,16].flatMap(o=>MOODS[O.mood].notes.map(n=>n*o)).filter(n=>root()*n>lo&&root()*n<hi&&!heard.some(g=>{const d=abs(log2(root()*n/g));return d<.02||(root()*n<300&&d<.2)}))   // down low, neighbours turn to mud
+    .map(n=>[n,max(0,...heard.map(g=>clash(root()*n,g)))]).sort((a,b)=>a[1]-b[1]);
+}
+function sing(dt){
+  const cross=B.stir>.45,joy=awake&&!cross?O.bliss:0;               // rattled or furious: not a note
+  for(const h of SONG){
+    h.timer-=dt;
+    if((h.want||h.seq)&&joy<.05)hush(h,2);
+    if(cross)h.level*=exp(-dt/.35);
+    if(h.seq){                                       // a pluck and its echoes: the droplet hops to each as it sounds
+      h.clock+=dt;
+      while(h.seq.length&&h.clock>=h.seq[0].t){const e=h.seq.shift();h.ratio=e.n;h.f=root()*e.n;h.level=e.g}
+      h.level*=exp(-dt/.55);
+      if(!h.seq.length&&h.level<.04){h.seq=null;h.grp=null;h.timer=span(2.5,7)*(1.5-joy)}
+    }else{
+      if(h.timer<=0){
+        if(h.want){h.want=0;h.timer=span(2,7)*(1.5-joy)}
+        else if(joy>[.07,.2,.36][h.i]&&B.stir<.2&&h.level<.08){
+          if(random()<.35)pluck(h,joy);
+          else{let all=agreeing(...pick(REGISTER),h);if(!all.length)all=agreeing(105,800,h);h.ratio=pick(all.length?all.filter(a=>a[1]<=all[0][1]+.7).slice(0,3):[[4]])[0];h.f=root()*h.ratio;h.want=1;h.timer=span(7,14)}
+        }else h.timer=.7;
+      }
+      if(!h.seq){h.f*=(root()*h.ratio/h.f)**ease(dt,1);h.level+=(h.want*min(1,.35+joy*1.3)-h.level)*ease(dt,h.want?2.6:3)}
+    }
+    h.out+=((h.seq?1:sqrt(h.level))-h.out)*ease(dt,h.seq?.35:.6);
+  }
+}
+/* one pluck, then echoes at the delay time. Each echo is another note of the harmony, softer and darker, crossing from side to side */
+function pluck(h,joy){
+  let gap=S.dtime;while(gap<.26)gap*=2;while(gap>.85)gap/=2;
+  const from=span(130,420),all=agreeing(from,from*3.2,h),good=all.filter(a=>a[1]<=all[0][1]+1.6).slice(0,6).map(a=>a[0]).sort((a,b)=>a-b);if(!good.length){h.timer=2;return}
+  const count=5+(joy*4|0),up=random()<.5;let k=up?0:good.length-1,dir=up?1:-1;
+  h.seq=[];h.clock=0;
+  for(let i=0;i<count;i++){
+    h.seq.push({t:.1+i*gap,n:good[k],g:.76**i});
+    if(good.length>1){if(k+dir<0||k+dir>=good.length)dir=-dir;k+=dir}
+  }
+  if(!A||!awake||A.c.state!=='running')return;
+  const c=A.c,t0=c.currentTime,grp=h.grp=c.createGain();grp.connect(A.harp);
+  h.seq.forEach((e,i)=>{
+    const t=t0+e.t,o=c.createOscillator(),g=c.createGain(),l=c.createBiquadFilter(),f=root()*e.n,len=1.9;
+    o.setPeriodicWave(A.waves[0]);o.frequency.value=f;l.type='lowpass';l.Q.value=.8;
+    l.frequency.setValueAtTime(min(7000,f*(6.5-i*.5)),t);l.frequency.exponentialRampToValueAtTime(f*1.1,t+.45);     // a plucked string: bright, then round
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.21*e.g*tame(f),t+.006);g.gain.exponentialRampToValueAtTime(1e-4,t+len);
+    o.connect(l);l.connect(g);
+    if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=(i%2?.6:-.6)*(h.i===1?-1:1)*min(1,.35+i*.2);g.connect(p);p.connect(grp)}else g.connect(grp);
+    o.start(t);o.stop(t+len+.05);o.onended=()=>{g.disconnect();l.disconnect()};
+  });
+}
+/* chaos: what hostility does to the music. Something breaks every second or so */
+const R={next:1,split:0,key:6,sig:0,mix:[1,0,0],to:[1,0,0],swap:0};       // sig: the warning display, at most about one and a half waves a second
+function chaos(dt){
+  if((R.swap-=dt)<0){R.swap=span(1.8,4.5);R.to=pick([[1,0,0],[0,1,0],[0,1,0],[0,0,1],[.5,.5,0]])}                   // bands, rings from the wound, or every sac for itself
+  for(const v of V)v.wild*=exp(-dt/(.35+.5*(v.i%2)));
+  if(O.rage<.35||!awake)return;
+  R.next-=dt;R.split-=dt;R.key-=dt;
+  if(R.key<=0){                                                                          // the key drops out from under everything
+    R.key=span(6,14);O.rootMul=clamp(O.rootMul*pick([16/15,15/16,45/32,32/45,6/5,5/6]),.72,1.4);
+    V.forEach(v=>{v.glide=span(.2,.9);choose(v);v.want=1});O.mut=max(O.mut,.8);slash(1);
+  }
+  if(R.next>0)return;R.next=span(.3,1.5)/O.rage;
+  const x=random();
+  if(x<.45){const v=pick(V);v.wild+=span(3,9)*(random()<.5?-1:1);v.flash=.5}              // a voice lurches
+  else if(x<.7){slash(span(.4,.9));O.push.g=.8;O.push.b=span(-.6,.6)}                     // it lashes out
+  else if(x<.85||R.split>0){if(!calm)V.forEach(v=>{v.vx+=span(-6,6);v.vy+=span(-5,5);v.vz+=span(-4,4)});slash(.3)}   // it thrashes
+  else{R.split=5;O.two?rejoin():divide(true)}                                            // it tears itself apart, or slams back together
+}
+function slash(g){
+  O.hit={x:span(-.6,.6),y:span(-.6,.6),z:.6,age:0};
+  if(!A||!awake||A.c.state!=='running')return;
+  const c=A.c,t=c.currentTime,b=c.createBiquadFilter(),e=c.createGain(),o=c.createOscillator(),k=c.createGain(),up=random()<.5,len=span(.18,.6);
+  b.type='bandpass';b.Q.value=7;b.frequency.setValueAtTime(up?180:2600,t);b.frequency.exponentialRampToValueAtTime(up?2400:140,t+len);
+  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.5*g,t+.012);e.gain.exponentialRampToValueAtTime(1e-3,t+len);
+  A.ns.connect(b);b.connect(e);e.connect(A.bus);
+  o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(34,t+.35);
+  k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(.42*g,t+.008);k.gain.exponentialRampToValueAtTime(1e-3,t+.6);
+  o.connect(k);k.connect(A.bus);o.start(t);o.stop(t+.65);o.onended=()=>{A.ns.disconnect(b);b.disconnect();e.disconnect();k.disconnect()};
+}
+/* dreaming: asleep, it murmurs now and then. A kind day gives slow lullabies; a rough one gives low, uneasy muttering */
+const D={level:0,tone:0,glow:0,next:4,age:0,loud:false,twitch:0};
+function dream(dt){
+  const deep=!awake&&O.form<.15;
+  D.level+=((deep?1:0)-D.level)*ease(dt,deep?3.5:.7); D.tone+=(dreamTone()-D.tone)*ease(dt,2);
+  D.glow*=exp(-dt/2.2);D.twitch*=exp(-dt/.5);
+  if(!deep){D.age=0;D.next=3.5;return}
+  D.age+=dt;
+  if((D.next-=dt)>0)return;
+  const sweet=D.tone>-.25,N=MOODS[O.mood].notes;D.next=sweet?span(8,15):span(5,11);
+  const count=sweet?2+(random()*3|0):1+(random()*2|0);let at=0,k=random()*3|0;
+  for(let i=0;i<count;i++){
+    k=max(0,min(5,k+pick([-1,1,1,2,-2])));
+    const n=N[k%3]*(k>2?2:1),f=root()*n*(sweet?4:2);
+    murmur(f,at,sweet);if(!sweet)murmur(f*16/15,at+.15,false);
+    at+=sweet?span(.8,1.5):span(.4,.9);
+  }
+  D.glow=1;if(!sweet&&!calm)D.twitch=1;
+}
+function murmur(f,wait,sweet){
+  if(!D.loud||!A||A.c.state!=='running')return;
+  const c=A.c,t=c.currentTime+wait+.05,o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),d=c.createGain(),len=sweet?3.6:2.2,p=sweet?.05:.06;
+  o.setPeriodicWave(A.waves[sweet?6:5]);l.frequency.value=sweet?4.2:span(5,9);d.gain.value=sweet?6:28;l.connect(d);d.connect(o.detune);
+  o.frequency.setValueAtTime(f*(sweet?.995:1.03),t);o.frequency.linearRampToValueAtTime(f*(sweet?1:.94),t+len*.7);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p*(sweet?1:.45),t+(sweet?.9:.25));g.gain.exponentialRampToValueAtTime(1e-4,t+len);
+  o.connect(g);g.connect(A.sleepy);o.start(t);l.start(t);o.stop(t+len+.1);l.stop(t+len+.1);o.onended=()=>g.disconnect();
+}
 function tension(){
   let sum=0,ws=0;
   for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
     const w=V[a].amp*V[b].amp; if(w<.02)continue;
-    let x=abs(log2(pitch(V[a])/pitch(V[b])));x-=Math.floor(x+1e-3);
-    let best=99;for(const[r,c]of RATIOS)best=min(best,c+abs(r-x)*1200/16);
+    let best=clash(pitch(V[a]),pitch(V[b]));
     if(side(V[a])!==side(V[b]))best=mix(best,min(best,2.5),.85*O.split);   // once apart, the halves stop bothering each other
     sum+=w*best;ws+=w;
   }
@@ -391,17 +611,23 @@ let last=performance.now(), T=random()*500;
 function live(){
   const now=performance.now(),dt=min(2,(now-last)/1000); last=now;
   const p=awake?dt*S.pace:0,m=MOODS[O.mood]; T+=p; O.age+=dt;
-  shifting(dt);feel(dt);
+  shifting(dt);feel(dt);sing(dt);dream(dt);chaos(dt);
   O.nextMut-=p; if(O.nextMut<=0)mutate();
   O.mut*=exp(-dt/7);
   O.split+=((O.two?1:0)-O.split)*ease(dt,2.5);
   O.anger=O.two||!awake?0:max(0,O.anger+(O.tense>.55&&S.temper>.12?dt*(.4+1.3*nerve()):-dt*.5)); if(O.anger>12)divide(true);   // too angry for too long
   if(O.two){O.heal-=p;if(O.heal<=0)rejoin()}
   O.push.b*=exp(-dt/6); O.push.g*=exp(-dt/6);
-  O.bright+=(clamp(S.bright+m.bright+.26*wander(T,1)+O.push.b+O.mut*.35)-O.bright)*ease(dt,.35);
-  O.grit+=(clamp(S.grit+m.grit*min(1,S.grit*4)+.16*wander(T,4)*min(1,S.grit*4)+O.push.g)-O.grit)*ease(dt,.35);
-  O.cut+=(clamp(S.filter+S.sweep*.32*(sin(T*.11)+.6*sin(T*.043+2))+O.push.b*.6)-O.cut)*ease(dt,.3);
-  O.space+=(clamp(S.space+.12*wander(T,7)*min(1,S.space*4))-O.space)*ease(dt,1);
+  // feelings colour the tone around your settings: below zero is mellow (trust, low temper), above is harsh (rattled, high temper)
+  const lean=clamp(.6*(S.temper-.45)+1.25*B.stir-.8*B.trust*(1-.7*B.stir),-1,1);
+  O.edge+=(Math.sign(lean)*abs(lean)**.75-O.edge)*ease(dt,1.2);
+  O.flush+=(B.stir-O.flush)*ease(dt,.8);O.bliss+=(max(0,B.trust)*(.65+.35*B.stroke)*(1-B.stir)-O.bliss)*ease(dt,1.2);
+  const harsh=max(0,O.edge),soft=max(0,-O.edge);
+  O.bright+=(clamp(S.bright+.32*harsh-.2*soft+m.bright+.26*wander(T,1)+O.push.b+O.mut*.35)-O.bright)*ease(dt,.35);
+  O.grit+=(clamp(S.grit*(1-soft)+.62*harsh+m.grit*min(1,S.grit*4)+.16*wander(T,4)*min(1,S.grit*4)*(1-.85*soft)+O.push.g)-O.grit)*ease(dt,.35);
+  O.cut+=(clamp(S.filter+.3*harsh-.42*soft*clamp((S.filter-.32)/.4)+S.sweep*.32*(sin(T*.11)+.6*sin(T*.043+2))+O.push.b*.6-O.rage*(.22+.26*sin(last*.0031)*sin(last*.0077)))-O.cut)*ease(dt,.3);
+  O.cho+=(clamp(S.chorus+.35*O.bliss-.3*harsh)-O.cho)*ease(dt,1);
+  O.space+=(clamp(S.space+.22*O.bliss-.18*harsh+.12*wander(T,7)*min(1,S.space*4))-O.space)*ease(dt,1);
   for(const v of V){
     v.timer-=p;
     if(v.timer<=0&&!v.held){
@@ -420,11 +646,14 @@ function live(){
   O.tense+=(clamp((tension()-3.4)/2.8+sour())-O.tense)*ease(dt,.8);
   sound(dt);
 }
-const pitch=v=>v.f*2**((v.bend+FRET[v.i]*B.stir*B.stir)/12);
-function settle(v){           // after a pull, keep the nearest note that fits the mood
+const pitch=v=>v.f*2**((v.bend+v.wild+FRET[v.i]*B.stir**1.6)/12);
+function nearest(v){          // the closest note that fits the mood, to where a pulled lobe is now
   const f=v.f*2**(v.bend/12); let best=1,e=9;
   for(const o of[.5,1,2,4,8])for(const n of MOODS[O.mood].notes){const x=abs(log2(rootOf(v)*n*o/f));if(x<e){e=x;best=n*o}}
-  v.f=f;v.bend=0;v.ratio=best;v.glide=2;v.want=1;v.timer=span(50,100);
+  return best;
+}
+function settle(v){           // after a pull, keep it
+  v.ratio=nearest(v);v.f*=2**(v.bend/12);v.bend=0;v.glide=2;v.want=1;v.timer=span(50,100);
 }
 
 /* ---------- the voice ---------- */
@@ -472,11 +701,29 @@ function build(){
     return{osc,mixr,flat,sung,vow,bf,puff,lfo,dep,type:v.type,busy:false,amp,lp,tl,an,buf:new Float32Array(2048),pan:osc.pan};
   });
   const pl=c.createOscillator(),purr=G(0,voices[0].amp.gain);pl.frequency.value=23;pl.connect(purr);pl.start();   // purring: the lowest voice flutters
+  const tl=c.createOscillator(),shake=G(0);tl.frequency.value=6.7;tl.connect(shake);const tr=tl;voices.forEach(v=>shake.connect(v.amp.gain));tl.start();   // trembling: every voice shivers together
+  // held harmonies: four drifting copies of a soft tone per note, through a wide ensemble, so they shimmer around the body and not in front of it
+  const sung=c.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.3,.14,.06,.04,.02]),{disableNormalization:true});
+  const ens=G(1);ens.connect(G(.25,mixd));ens.connect(G(.55,verb));
+  [[.011,.37,-1],[.017,.53,1],[.023,.29,-.5],[.031,.43,.5]].forEach(([d,rate,x])=>{const l=c.createDelay(.1),o=c.createOscillator(),m=G(.0042,l.delayTime);l.delayTime.value=d;o.frequency.value=rate;o.connect(m);o.start();ens.connect(l);l.connect(pan(x,G(.42,mixd)))});
+  const choir=SONG.map((h,i)=>{const g=G(0),o=[-13,-5,6,14].map((x,k)=>{const o=c.createOscillator(),w=c.createOscillator(),m=G(5,o.detune);w.frequency.value=.21+.09*k+.05*i;w.connect(m);w.start();o.setPeriodicWave(sung);o.detune.value=x;o.connect(g);o.start();return o}),p=pan([-.55,.55,0][i],ens);g.connect(p);return{g,o,pan:p.pan}});
+  // plucks: mostly dry, some room, a touch of the real delay
+  const harp=G(1);harp.connect(G(.8,mixd));harp.connect(G(.4,verb));harp.connect(G(.22,dl));
+  // asleep, everything goes through its own quiet, distant path
+  const dreamG=G(0,comp),verb2=c.createConvolver(),far=c.createBiquadFilter();verb2.buffer=ir;far.type='lowpass';far.frequency.value=1500;
+  const sleepy=G(1,far);far.connect(G(.5,dreamG));far.connect(verb2);verb2.connect(G(1.6,dreamG));
+  const bre=bp(420,.8),breath=G(0,far);ns.connect(bre);bre.connect(breath);
   const meter=c.createAnalyser();out.connect(meter);
-  A={purr,end,f1,f2,post,chG,send,dl,dr,fb,waves,c,out,wet,dry,drive,dirt,clean,air,nf,voices,verb,bus,meter};
+  A={tr,ns,harp,dreamG,sleepy,breath,choir,shake,purr,end,f1,f2,post,chG,send,dl,dr,fb,waves,c,out,wet,dry,drive,dirt,clean,air,nf,voices,verb,bus,meter};
 }
 const LVL=[.62,.46,.36,.26];
 function sound(dt){
+  if(A&&A.c.state==='running'){                         // breathing in time with the orb, fading to nothing after ten minutes
+    const t=A.c.currentTime,fade=clamp((600-D.age)/60);
+    A.dreamG.gain.setTargetAtTime(D.loud&&!awake?S.volume**1.6*D.level*fade:0,t,awake?.25:.6);
+    A.breath.gain.setTargetAtTime(.05*(.5+.5*sin(vt*.9+.6))**2,t,.2);
+    if(D.loud&&D.age>602){D.loud=false;A.c.suspend()}
+  }
   if(!A||A.c.state!=='running')return;
   const t=A.c.currentTime,k=max(.07,dt*.6),to=(p,x,q=k)=>p.setTargetAtTime(x,t,q);
   V.forEach((v,i)=>{
@@ -491,7 +738,7 @@ function sound(dt){
     to(a.bf.frequency,min(6000,f*2));to(a.puff.gain,K.breath,.3);
     to(a.lfo.frequency,K.vib[0]?K.vib[0]*(1+i*.07):f/2);to(a.dep.gain,K.vib[1],.3);
     to(a.osc[0].frequency,f);to(a.osc[1].frequency,f+v.beat);
-    to(a.amp.gain,v.amp*LVL[i]*K.lv*(1+.35*min(1,v.pull)));
+    to(a.amp.gain,v.amp*LVL[i]*K.lv*O.duck*(1+.35*min(1,v.pull)));
     to(a.lp.frequency,min(9000,f*1.5+90+4200*K.cut*open**2.6));
     to(a.tl.frequency,f*1.4);
     if(a.pan)to(a.pan.pan,clamp(v.x*(.45+.15*O.split),-.85,.85));
@@ -501,15 +748,18 @@ function sound(dt){
   const fc=min(16000,cutHz(O.cut)),kind=['lowpass','bandpass','highpass'][S.ftype];
   if(A.f1.type!==kind&&!A.turning){A.turning=true;A.post.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{A.f1.type=A.f2.type=['lowpass','bandpass','highpass'][S.ftype];A.turning=false},250)}
   to(A.f1.frequency,fc);to(A.f2.frequency,fc);
-  to(A.f1.Q,S.ftype===1?.4+S.res*3:S.res*12);to(A.f2.Q,S.ftype===1?.3:0);
-  if(!A.turning)to(A.post.gain,S.ftype===1?1.5:1/(1+S.res*1.3),.12);
-  to(A.purr.gain,.2*V[0].amp*B.stroke*clamp(.25+B.trust),.3);
-  to(A.chG.gain,S.chorus*.5);
-  to(A.send.gain,S.delay*.75);to(A.fb.gain,S.dfb);to(A.dl.delayTime,S.dtime,.25);to(A.dr.delayTime,S.dtime,.25);
+  to(A.f1.Q,S.ftype===1?.4+S.res*3:min(1,S.res+.35*O.flush)*12);to(A.f2.Q,S.ftype===1?.3:0);
+  if(!A.turning)to(A.post.gain,S.ftype===1?1.5:1/(1+min(1,S.res+.35*O.flush)*1.3),.12);
+  to(A.harp.gain,S.song*1.1);
+  O.duck=1-.16*min(1,S.song*1.2)*min(1,SONG.reduce((x,h)=>x+h.level,0)/1.5);                   // the body steps back to let them be heard
+  SONG.forEach((h,i)=>{const q=A.choir[i];q.o.forEach(o=>to(o.frequency,h.f));to(q.g.gain,h.seq?0:[.115,.105,.095][i]*tame(h.f)*S.song*h.level*(1+.2*sin(vt*.9+i*2)),h.seq?.3:k);if(q.pan)to(q.pan,clamp(h.x*.5,-.8,.8))});
+  to(A.shake.gain,.11*O.flush**1.5+.14*O.rage,.3);if(O.rage>.3&&random()<.06)A.shake.context&&A.tr.frequency.setTargetAtTime(span(4,15),t,.05);else if(O.rage<.05)to(A.tr.frequency,6.7);to(A.purr.gain,.34*V[0].amp*B.stroke*clamp(.25+B.trust),.3);
+  to(A.chG.gain,O.cho*.5);
+  to(A.send.gain,mix(S.delay*.75,.4,O.rage));to(A.fb.gain,mix(S.dfb,.78,O.rage));to(A.dl.delayTime,S.dtime,.25);to(A.dr.delayTime,S.dtime,.25);
   to(A.wet.gain,O.space*1.9);to(A.dry.gain,1-O.space*.5);
   if(awake){
-    let v=S.volume**1.6*1.2;
-    if(sleepAt){const left=(sleepAt-Date.now())/1000;if(left<=0){rest();return}v*=clamp(left/60)}
+    let v=S.volume**1.6*1.2*(1+.75*max(0,O.edge));         // grit and tremble thin it out, so anger gets the level back
+    if(sleepAt){const left=(sleepAt-Date.now())/1000;if(left<=0){rest(true);return}v*=clamp(left/60)}
     to(A.out.gain,v,.5);
   }
 }
@@ -529,14 +779,14 @@ function strike(v,g=1,at){
 let napping;
 async function wake(){
   if(!A)build();
-  clearTimeout(napping);awake=true;setSleep();
+  clearTimeout(napping);awake=true;D.loud=false;setSleep();
   $('play').textContent='Rest';
   try{await A.c.resume()}catch{}
   try{O.lock=await navigator.wakeLock.request('screen')}catch{}
 }
-function rest(){
-  awake=false;$('play').textContent='Wake';sleepAt=0;wakeUi();
-  if(A){const t=A.c.currentTime;A.out.gain.cancelScheduledValues(t);A.out.gain.setTargetAtTime(0,t,.6);napping=setTimeout(()=>A.c.suspend(),4000)}
+function rest(silent){
+  awake=false;D.loud=!!S.dream&&silent!==true;$('play').textContent='Wake';sleepAt=0;wakeUi();
+  if(A){const t=A.c.currentTime;A.out.gain.cancelScheduledValues(t);A.out.gain.setTargetAtTime(0,t,.6);clearTimeout(napping);if(!D.loud)napping=setTimeout(()=>A.c.suspend(),4000)}
   O.lock?.release?.().catch(()=>{});O.lock=null;
 }
 const setSleep=()=>sleepAt=S.sleep&&awake?Date.now()+S.sleep*6e4:0;
@@ -586,9 +836,13 @@ function moveBody(dt){
     else{for(const[p,q,h]of[['x','vx',hx],['y','vy',hy],['z','vz',hz]]){v[q]+=((h-v[p])*9-v[q]*2.4)*dt;v[p]+=v[q]*dt}}
     v.r=a*(clamp(.6-.105*oct,.22,.66))*(1-.14*near)*(.88+.2*v.pulse+.12*v.flash)+.02;
   }
+  for(const h of SONG){                      // droplets bud off, circle, and sink back in; higher notes ride higher
+    h.ang+=dt*(calm?.12:.42);const k=clamp(h.out)*O.form,[cx,cy]=O.c[h.i%2],R=.35+1.15*k;
+    h.x=cx+cos(h.ang)*R;h.z=sin(h.ang)*R*.8;h.high+=(log2(h.f/root())-h.high)*ease(dt,.07);h.y=cy+(-1.35+h.high*.75)*k+.08*sin(vt*1.1+h.i*2);
+  }
   O.hit.age+=dt;
   if(!held||held.v||held.done){
-    const d=Math.hypot(B.x,B.y)||1,near2=awake?clamp(1-(secs()-B.at)/3)*clamp(2.6-d):0,want=(.24*B.trust-.42*B.stir)*near2;
+    const d=Math.hypot(B.x,B.y)||1,near2=awake?clamp(1-(secs()-B.at)/3)*clamp(2.6-d):0,want=mix(.24*B.trust-.42*B.stir,.62+(calm?0:.16*sin(vt*7)),O.rage)*near2;            // hostile, it lunges at your hand
     O.lean.x+=(B.x/max(d,.4)*want-O.lean.x)*ease(dt,.5);O.lean.y+=(B.y/max(d,.4)*want-O.lean.y)*ease(dt,.5);
   }
   const orb=.88+.035*sin(vt*.9);                           // at rest it only breathes
@@ -598,7 +852,7 @@ function moveBody(dt){
   // what the filter does to the shape
   O.seen+=(O.cut-O.seen)*ease(dt,.15);
   const st=(a,b)=>{const x=clamp((O.seen-a)/(b-a));return x*x*(3-2*x)},kind=+S.ftype;
-  [kind===2?1.5:st(.4,.75), kind===2?1.2:st(.15,.5), kind===2?st(.05,.7):kind===1?.6*st(.2,.8):0, S.res].forEach((x,i)=>O.filt[i]+=((i>1?x*O.form:x)-O.filt[i])*ease(dt,.25));
+  [kind===2?1.5:st(.4,.75), kind===2?1.2:st(.15,.5), kind===2?st(.05,.7):kind===1?.6*st(.2,.8):0, min(1,S.res+.3*O.flush)].forEach((x,i)=>O.filt[i]+=((i>1?x*O.form:x)-O.filt[i])*ease(dt,.25));
   // the room fills quickly and empties slowly, slower when it is bigger
   const lightNow=min(1.6,V.reduce((x,v)=>x+v.amp*(v.pulse*.2+v.flash*.9),.1));
   O.tail+=(lightNow-O.tail)*ease(dt,lightNow>O.tail?.35:1+4*O.space);
@@ -609,7 +863,7 @@ function moveBody(dt){
   O.past.push([vt2+=dt,min(1,V.reduce((x,v)=>x+v.amp*(v.pulse*v.pulse*.22+v.flash*.6),.12)),now]);
   while(O.past[0][0]<vt2-5)O.past.shift();
   O.echo=[1,2,3].map(n=>{let i=O.past.length-1;while(i>0&&O.past[i][0]>vt2-n*S.dtime)i--;
-    O.ghosts.set(O.past[i][2],(n-1)*24);return O.form*O.past[i][1]*S.delay**.7*.4*(S.dfb+.25)**(n-1)});
+    O.ghosts.set(O.past[i][2],(n-1)*24);return O.form*(1-.6*O.rage)*O.past[i][1]*S.delay**.7*.4*(S.dfb+.25)**(n-1)});
 }
 function draw(dt){
   const dpr=min(devicePixelRatio||1,1.75),q=S.quality||scale*min(dpr,1.5);
@@ -617,11 +871,11 @@ function draw(dt){
   if(w!==W||h!==H){cv.width=W=w;cv.height=H=h}
   gl.viewport(0,0,W,H);
   const f=(n,x)=>gl.uniform1f(U(n),x);
-  gl.uniform2f(U('res'),W,H);f('t',vt%1000);f('tense',O.tense*O.form);f('bright',O.bright);f('grit',O.grit);f('space',O.space);
-  f('wob',((calm?.05:.1)+.09*O.mut)*O.form**2);
+  gl.uniform2f(U('res'),W,H);f('t',vt%1000);f('tense',(min(1.15,O.tense+.4*O.flush)+.45*O.rage)*O.form);f('bright',O.bright);f('grit',O.grit);f('space',O.space);
+  f('wob',((calm?.05:.1)+.09*O.mut+(calm?0:.07*O.rage))*O.form**2);
   const ages=[0,1,2,3].map(n=>O.hit.age-n*S.dtime*2);     // both bounces make one visible ripple
   gl.uniform4f(U('hitAges'),...ages);gl.uniform4f(U('hitAmps'),...ages.map((a,n)=>a<=0?0:exp(-a*1.3)*clamp(a/.15)*(n?S.delay*1.2*(S.dfb+.15)**(n-1):1)));
-  gl.uniform3f(U('echo'),...O.echo);gl.uniform4fv(U('past'),O.ghosts);gl.uniform4f(U('filt'),...O.filt);f('tail',O.tail);f('ripF',2.5+15*O.seen);f('chorus',S.chorus);gl.uniform3f(U('hit'),O.hit.x,O.hit.y,O.hit.z);
+  gl.uniform3f(U('echo'),...O.echo);gl.uniform4fv(U('past'),O.ghosts);gl.uniform4fv(U('drop'),new Float32Array(SONG.flatMap(h=>[h.x+O.lean.x,h.y+O.lean.y,h.z,h.out*O.form>.08?(.05+.12*h.level)*O.form:-.2])));gl.uniform4f(U('filt'),...O.filt);f('tail',O.tail);f('ripF',2.5+15*O.seen);f('chorus',O.cho);f('flush',O.flush);f('rage',O.rage*O.form);R.sig+=dt*(calm?1.6:7.5)*(.7+.3*sin(vt*.4));R.mix=R.mix.map((x,i)=>x+(R.to[i]-x)*ease(dt,.35));gl.uniform4f(U('sig'),R.sig%6283.1853,...R.mix);gl.uniform4f(U('dream'),D.level,D.tone,D.glow,D.twitch);f('bliss',O.bliss);gl.uniform3f(U('hit'),O.hit.x,O.hit.y,O.hit.z);
   V.forEach((v,i)=>lobeArr.set([v.x+O.lean.x*.6,v.y+O.lean.y*.6,v.z,v.r],i*4));
   V.forEach((v,i)=>lookArr.set(v.look.map(x=>x*clamp(v.amp*2)*O.form),i*4));
   gl.uniform4fv(U('lobe'),lobeArr);gl.uniform4fv(U('look'),lookArr);gl.uniform4f(U('core'),O.lean.x+O.c[0][0],O.lean.y+O.c[0][1],0,O.core);gl.uniform4f(U('core2'),O.lean.x+O.c[1][0],O.lean.y+O.c[1][1],0,O.core2);
@@ -642,24 +896,28 @@ let tags=false,uiT=0;
 $('tags').innerHTML=V.map(()=>'<div hidden><b></b><span></span></div>').join('');
 const tagEl=[...$('tags').children];
 function words(dt){
-  const on=V.filter(v=>O.form>.6&&(tags||v.held)&&(v.amp>.12||v.held));
+  const on=V.filter(v=>O.form>.6&&tags&&(v.amp>.12||v.held));
   const spots=on.map(v=>{const[x,y,k]=toScreen(v.x+O.lean.x*.6,v.y+O.lean.y*.6,v.z);return{v,x:x+(v.x>=0?1:-1)*v.r*k*1.05,y}}).sort((a,b)=>a.y-b.y);
   for(let i=1;i<spots.length;i++)spots[i].y=max(spots[i].y,spots[i-1].y+50);
   tagEl.forEach((e,i)=>{const s=spots.find(s=>s.v.i===i);e.hidden=!s;if(!s)return;
     const w=e.offsetWidth,x=clamp(s.v.x>=0?s.x:s.x-w,8,innerWidth-w-8);
     e.style.transform=`translate(${x|0}px,${clamp(s.y-22,70,innerHeight-130)|0}px)`});
-  uiT-=dt;if(uiT>0)return;uiT=.2;
+  uiT-=dt;if(uiT>0)return;uiT=held?.07:.2;
   V.forEach((v,i)=>{const f=pitch(v),[b,s]=tagEl[i].children;b.textContent=`${noteName(f)}, ${f.toFixed(1)} Hz`;
     s.textContent=TYPES[v.type].name+', '+(v.beat<1?`throbs every ${(1/v.beat).toFixed(1)} s`:`throbs ${v.beat.toFixed(1)}× a second`)});
-  const n=V.filter(v=>v.amp>.12).length,m=O.tense<.2?'at ease':O.tense<.45?'uneasy':O.tense<.7?'tense':'bristling';
-  $('state').textContent=!awake?'Resting. Press Wake to bring it back.':shift?'Morphing into a new body':O.mut>.35?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.${feeling()?` The entity is ${feeling()}.`:''}`;
+  const n=V.filter(v=>v.amp>.12).length,m=O.rage>.5?'falling apart':O.tense<.2?'at ease':O.tense<.45?'uneasy':O.tense<.7?'tense':'bristling';
+  // while something is being pulled, the line under the name says what the hand is doing
+  const h=held&&held.moved&&!held.done&&awake?held:null,beatWords=v=>v.beat<1?`every ${(1/v.beat).toFixed(1)} s`:`${v.beat.toFixed(1)}× a second`;
+  $('state').textContent=h?.v?`${TYPES[h.v.type].name} at ${noteName(pitch(h.v))}, ${pitch(h.v).toFixed(0)} Hz, throbbing ${beatWords(h.v)}. Let go for ${noteName(rootOf(h.v)*nearest(h.v))}.`:
+    h?`Body pulled: cutoff ${hz(cutHz(O.cut))}, brightness ${Math.round(O.bright*100)}%, grit ${Math.round(O.grit*100)}%.`:!awake?(D.level<.5?'Resting':D.tone>.25?'Dreaming sweetly':D.tone<-.25?'Dreaming uneasily':'Dreaming')+'. Press Wake to bring it back.':shift?'Morphing into a new body':O.mut>.35&&O.rage<.5?S.mood<0?`Mutating into ${MOODS[O.mood].name.toLowerCase()}`:'Mutating':`${MOODS[O.mood].name}, ${m}. ${n} ${n===1?'voice':'voices'} on ${noteName(root())}${O.two?` and ${noteName(root()*O.sib)}, split in two`:''}.`;
+  const st=asOne();if($('states').textContent!==st)$('states').textContent=st;
   const css=c=>'rgb('+c.map(x=>Math.round(x**(1/2.2)*255))+')';
   document.documentElement.style.setProperty('--deep',css(O.col[0]));
   document.documentElement.style.setProperty('--hot',css(O.col[3]));
 }
 function frame(now){
   const dt=min(.1,(now-pf)/1000);pf=now;
-  vt+=dt*(calm?.35:1)*(.8+O.mut*1.4+S.pace*.1);
+  vt+=dt*(calm?.35:1)*(.8+O.mut*1.4+S.pace*.1+(calm?0:1.7*O.flush+1.6*O.rage)-.25*O.bliss);
   const k=ease(dt,3.5);MOODS[O.mood].lin.forEach((c,i)=>c.forEach((x,j)=>O.col[i][j]+=(x-O.col[i][j])*k));
   moveBody(dt);if(ok)draw(dt);words(dt);
   requestAnimationFrame(frame);
@@ -676,12 +934,19 @@ const SCENES=[
  ['Unrest',{mood:3,temper:1,pace:1.6,bright:.55,grit:.55,filter:.7,res:.5,sweep:.6,chorus:.15,delay:.3,dtime:.33,dfb:.55,space:.5,k0:5,k1:3,k2:5,k3:3}]
 ];
 $('scene').innerHTML='<option value="" hidden>Choose one</option>'+SCENES.map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
-function setMood(){if(S.mood>=0&&S.mood!==O.mood){O.mood=S.mood;V.forEach(v=>{v.glide=4;choose(v)});O.mut=max(O.mut,.5*heat())}}
+const signMood=()=>{const n=MOODS[O.mood].notes[O.mood?2:1];            // the note that gives a mood away, a third or a fifth: always have someone sing it
+  if(!V.some(v=>v.i&&v.want&&Math.abs(v.ratio/OCT[v.i]-n)<.001)){const v=V[2];v.ratio=n*OCT[2];v.want=1}};
+function setMood(){
+  let m=S.mood;if(m<0)do m=random()*4|0;while(m===O.mood);                 // wander sets off at once
+  if(m===O.mood)return;
+  SONG.forEach(h=>hush(h,span(2,5)));
+  O.mood=m;V.forEach(v=>{v.glide=2.5;choose(v);v.timer=max(v.timer,20)});signMood();O.mut=max(O.mut,.5*heat());
+}
 $('scene').addEventListener('input',e=>{
   shift=null;
-  const{volume,sleep,quality}=S;Object.assign(S,DEF,{volume,sleep,quality},SCENES[+e.target.value][1]);
+  const{volume,song,sleep,quality,dream}=S;Object.assign(S,DEF,{volume,song,sleep,quality,dream},SCENES[+e.target.value][1]);
   if(O.two&&S.temper<.2)rejoin();
-  setMood();V.forEach(v=>{retype(v);v.glide=3;choose(v);v.want=1;v.timer=span(35,90)});save();show();
+  setMood();V.forEach(v=>{retype(v);v.glide=3;choose(v);v.want=1;v.timer=span(35,90)});signMood();save();show();
 });
 
 /* ---------- morph: a new body for the same music. Every family is a set of ranges that sound good together ---------- */
@@ -716,7 +981,7 @@ function shifting(dt){
   for(const k of BODY)if(k in m.to)S[k]=mix(m.from[k],m.to[k],e);
   if(x>=.5&&'ftype'in m.to)S.ftype=m.to.ftype;
   if(m.to.kinds)while(m.left.length&&x>=(4-m.left.length)*.22+.06){const i=m.left.shift(),n=m.to.kinds[i];if(n){S['k'+i]=n.k;V[i].type=n.type}}
-  if(x>=1){shift=null;save();show()}else if(!$('panel').hidden)show();
+  if(x>=1){shift=null;save();show()}else if(!$('panel').hidden)for(const k of BODY)if(k in m.to){$(k).value=S[k];$(k+'-o').textContent=say(k)}
 }
 
 /* ---------- hands ---------- */
@@ -777,15 +1042,18 @@ const shove=f=>()=>{const n=secs();if(n-B.pushAt<5)rattle(.12);B.pushAt=n;f()}; 
 $('mutate').onclick=rouse(shove(mutate));$('morph').onclick=rouse(shove(morph));$('undo').onclick=rouse(unmorph);$('split').onclick=rouse(()=>O.two?rejoin():divide());$('tagBtn').onclick=$('tagBtn2').onclick=label;$('full').onclick=full;
 $('tune').onclick=()=>{const p=$('panel');p.hidden=!p.hidden;$('tune').setAttribute('aria-expanded',!p.hidden)};
 if(!document.fullscreenEnabled)$('full').hidden=true;
-for(const k in DEF)$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();show();
+for(const k in DEF)for(const kind of['input','change'])$(k).addEventListener(kind,e=>{
+  if(kind==='change'&&S[k]===+e.target.value)return;                        // some phones only send one of the two
+  S[k]=+e.target.value;save();show();
   if(shift){delete shift.to[k];if(k[0]==='k'&&shift.to.kinds)shift.to.kinds[k[1]]=null}
   $('scene').value='';
   if(k==='mood')setMood();
   if(k==='root')V.forEach(v=>v.glide=1.2);
   if(k[0]==='k')retype(V[k[1]]);
-  if(k==='sleep')setSleep()});
+  if(k==='sleep')setSleep();
+  if(k==='dream'&&!awake&&A){if(S.dream){D.age=0;D.loud=true;A.c.resume().catch(()=>{})}else{D.loud=false;clearTimeout(napping);napping=setTimeout(()=>A.c.suspend(),4000)}}});
 $('all').addEventListener('input',e=>{if(shift)delete shift.to.kinds;$('scene').value='';for(const v of V)S['k'+v.i]=+e.target.value;V.forEach(retype);save();show()});
-$('forget').onclick=()=>{B.stir=B.trust=0;keepBond();$('forget').textContent='Forgotten. Start fresh.';setTimeout(()=>$('forget').textContent='Make it forget me',2500)};
+$('forget').onclick=()=>{B.hostile=false;B.stir=B.trust=B.kind=B.rough=B.ref=0;keepBond();$('forget').textContent='Forgotten. Start fresh.';setTimeout(()=>$('forget').textContent='Make it forget me',2500)};
 $('reset').onclick=()=>{shift=null;Object.assign(S,DEF);save();show();setSleep();V.forEach(retype);$('scene').value='';scale=.8};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
@@ -799,7 +1067,7 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&awak
 for(let i=0;i<120;i++)moveBody(.033);
 setInterval(live,50);
 requestAnimationFrame(t=>{pf=t;frame(t)});
-window.organism={O,V,S,B,mutate,morph,unmorph,bodies,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
+window.organism={R,D,O,V,H:SONG,clash,S,B,mutate,morph,unmorph,bodies,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
 }
 </script>
 </body>
