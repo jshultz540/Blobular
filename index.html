@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>Blobular</title>
 <meta name="claude:search" content="Blobular is a generative ambient drone synth whose picture is the sound: a glowing, mutating 3D blob with one lobe per voice. It plays by itself, or you pull lobes to bend pitch, tap to strike notes, mutate, morph or split it in two. The entity remembers how you treat it: pet it to earn trust, pester it and it sours. Has choir, glass, bowed and other voices, a filter, chorus, delay, reverb and calm scenes. Also known as an audio visualizer, virtual pet, metaball or lava lamp instrument.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--deep:#3a0d12;--ink:#fff3e6;--hot:#ffb469}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,select,input,summary,label{touch-action:manipulation}
+header,nav,canvas,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif}
 button,select{font:inherit;color:inherit;min-height:44px;border-radius:22px;border:0;padding:0 18px;cursor:pointer}
 button{background:color-mix(in srgb,var(--ink) 14%,transparent);font-weight:500}
@@ -44,6 +46,7 @@ h1{margin:0;font-size:24px;line-height:1.1;font-weight:700}
 nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #play{background:var(--ink);color:var(--deep);font-weight:700;min-width:104px}
 #panel{position:fixed;right:16px;top:16px;bottom:calc(var(--nav,44px) + 34px);width:320px;max-width:calc(100vw - 32px);overflow-y:auto;padding:18px 20px;border-radius:22px;background:color-mix(in srgb,var(--deep) 90%,#000);box-shadow:0 8px 40px #0006}
+#panel{touch-action:pan-y;overscroll-behavior:contain}#panel select,#panel input{font-size:16px}   /* smaller text makes phones zoom in when a menu opens */
 #panel[hidden]{display:none}
 #tagBtn2{display:none;width:100%;margin-top:14px}
 @media(max-width:600px){#panel #tagBtn2{display:block}}
@@ -82,7 +85,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <button id="tagBtn2" aria-pressed="false">Show labels</button>
 <label for="scene">Scene<select id="scene"></select></label>
 <label for="mood">Mood<select id="mood"><option value="-1">Wander between them</option><option value="0">Still: open fifths</option><option value="1">Warm: major</option><option value="2">Shadow: minor</option><option value="3">Strange: dissonant</option></select></label>
-<div id="main"></div>
+<div id="main"></div><input type="hidden" id="ease">
 <details><summary>Voices, key and pace</summary>
 <label for="all">Voice type<select id="all"></select></label>
 <div id="kinds"></div>
@@ -350,13 +353,14 @@ const TYPES=[
 
 /* ---------- settings, remembered in this browser ---------- */
 // id, label, min, max, starting value, section
-const SL=[['volume','Volume',0,1,.7,'main'],['temper','Temper',0,1,.45,'main'],['song','Harmonies',0,1,.6,'main'],['root','Root pitch',36,98,55,'voice'],['pace','Pace of change',.25,4,1,'voice'],
+const SL=[['volume','Volume',0,1,.7,'main'],['temper','Temper',0,1,.5,'main'],['song','Harmonies',0,1,.6,'main'],['root','Root pitch',36,98,55,'voice'],['pace','Pace of change',.25,4,1,'voice'],
  ['bright','Brightness',0,1,.45,'tone'],['grit','Grit',0,1,.15,'tone'],
  ['filter','Cutoff',0,1,.8,'filt'],['res','Resonance',0,1,.15,'filt'],['sweep','Slow sweep',0,1,.25,'filt'],
  ['chorus','Chorus',0,1,.25,'fx'],['delay','Delay',0,1,.15,'fx'],['dtime','Delay time',.12,1.5,.6,'fx'],['dfb','Delay repeats',0,.85,.45,'fx'],['space','Reverb',0,1,.55,'fx']];
-const DEF={mood:-1,sleep:0,quality:0,k0:-1,k1:-1,k2:-1,k3:-1,ftype:0,dream:1}; SL.forEach(s=>DEF[s[0]]=s[4]);
+const DEF={mood:-1,sleep:0,quality:0,k0:-1,k1:-1,k2:-1,k3:-1,ftype:0,dream:1,ease:0};   // ease: how settled a scene's music is, -1 to 1. Scenes set this, never Temper
+SL.forEach(s=>DEF[s[0]]=s[4]);
 const S={...DEF};
-try{const o=JSON.parse(localStorage.getItem('drone-organism')||'{}');for(const k in DEF)if(Number.isFinite(o[k]))S[k]=o[k]}catch{}
+try{const o=JSON.parse(localStorage.getItem('drone-organism')||'{}');for(const k in DEF)if(Number.isFinite(o[k]))S[k]=o[k];if(!('ease'in o)){S.temper=DEF.temper}}catch{}                       // older saves had Temper changed by scenes
 const save=()=>{try{localStorage.setItem('drone-organism',JSON.stringify(S))}catch{}};
 for(const sec of['main','voice','tone','filt','fx'])$(sec).innerHTML=SL.filter(s=>s[5]===sec).map(([k,n,a,b])=>`<label for="${k}">${n}<output id="${k}-o"></output><input id="${k}" type="range" min="${a}" max="${b}" step="${(b-a)/200}"></label>`).join('');
 const opts=TYPES.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
@@ -431,13 +435,14 @@ O.col=MOODS[O.mood].lin.map(c=>[...c]);
 const V=[0,1,2,3].map(i=>({i,ratio:1,f:55,amp:0,want:0,beat:.3,beatWant:.3,glide:4,timer:span(20,60)+i*14,phase:random()*TAU,
   pulse:.5,ang:i*TAU/4+.6,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:.1,held:false,dx:0,dy:0,bend:0,pull:0,flash:0,type:0,look:[0,0,0,0],wild:0}));
 const retype=v=>v.type=S['k'+v.i]>=0?min(TYPES.length-1,S['k'+v.i]):
-  pick(TYPES.map((_,t)=>t).filter(t=>!V.some(u=>u!==v&&u.type===t)&&!(S.temper<.3&&(t===3||t===5))&&!(S.temper>.8&&t>5)));   // wandering voices avoid doubling up
+  pick(TYPES.map((_,t)=>t).filter(t=>!V.some(u=>u!==v&&u.type===t)&&!(S.temper-.5*S.ease<.3&&(t===3||t===5))&&!(S.temper-.5*S.ease>.8&&t>5)));   // wandering voices avoid doubling up
 V.forEach(retype);V.forEach(v=>v.look=[...TYPES[v.type].look]);
 const root=()=>S.root*O.rootMul;
 const side=v=>v.i%2;                                       // voices 1 and 3 stay, 2 and 4 leave with the new body
 const rootOf=v=>root()*(O.two&&side(v)?O.sib:1);           // each body has its own key
 const OCT=[1,1,2,4];
-const heat=()=>min(1,nerve()*2.2);                       // 0 serene, 1 its usual self
+const pulse=()=>clamp(nerve()-.5*S.ease);                      // how lively the music is: feelings, less the scene's calm
+const heat=()=>min(1,pulse()*2.2);                       // 0 serene, 1 its usual self
 function choose(v){
   const m=MOODS[O.mood];
   if(v.i===0||(O.two&&v.i===1)){v.ratio=1}
@@ -446,7 +451,7 @@ function choose(v){
     const all=m.notes.slice(0,max(m.notes.length>4?3:2,Math.ceil(m.notes.length*(.4+.6*heat())))).map(n=>n*OCT[v.i]).filter(n=>!taken.includes(n)&&n!==1);
     v.ratio=pick(all.length?all:[2*OCT[v.i]]);
   }
-  v.beatWant=[span(.12,.35),span(.2,.6),span(.3,1),span(.4,1.6)][v.i]*(.35+.65*heat())*(1+max(0,nerve()-.6));
+  v.beatWant=[span(.12,.35),span(.2,.6),span(.3,1),span(.4,1.6)][v.i]*(.35+.65*heat())*(1+max(0,pulse()-.6));
 }
 V.forEach(v=>{choose(v);v.want=v.i===1?0:1;v.f=root()*v.ratio;v.amp=v.want;v.beat=v.beatWant});
 V[1].timer=16;
@@ -619,7 +624,7 @@ function live(){
   if(O.two){O.heal-=p;if(O.heal<=0)rejoin()}
   O.push.b*=exp(-dt/6); O.push.g*=exp(-dt/6);
   // feelings colour the tone around your settings: below zero is mellow (trust, low temper), above is harsh (rattled, high temper)
-  const lean=clamp(.6*(S.temper-.45)+1.25*B.stir-.8*B.trust*(1-.7*B.stir),-1,1);
+  const lean=clamp(.6*(S.temper-.5-.4*S.ease)+1.25*B.stir-.8*B.trust*(1-.7*B.stir),-1,1);
   O.edge+=(Math.sign(lean)*abs(lean)**.75-O.edge)*ease(dt,1.2);
   O.flush+=(B.stir-O.flush)*ease(dt,.8);O.bliss+=(max(0,B.trust)*(.65+.35*B.stroke)*(1-B.stir)-O.bliss)*ease(dt,1.2);
   const harsh=max(0,O.edge),soft=max(0,-O.edge);
@@ -926,12 +931,12 @@ function frame(now){
 /* ---------- scenes: whole settings at once; volume, sleep and picture stay yours ---------- */
 const SCENES=[
  ['Where it began',{}],
- ['Deep calm',{mood:0,temper:0,pace:.5,bright:.25,grit:0,filter:.55,res:.05,sweep:.3,chorus:.4,delay:.12,dtime:.9,space:.75,k0:6,k1:7,k2:6,k3:1}],
- ['Low tide',{mood:1,temper:.05,pace:.6,bright:.3,grit:0,root:49,filter:.6,res:.1,sweep:.5,chorus:.3,delay:.25,dtime:1.2,space:.7,k0:6,k1:7,k2:7,k3:6}],
- ['Underwater',{mood:2,temper:.15,pace:.7,bright:.45,grit:0,filter:.4,res:.45,sweep:.7,chorus:.8,delay:.2,dtime:.7,space:.7,k0:0,k1:6,k2:2,k3:2}],
- ['Cathedral',{mood:1,temper:.15,pace:.7,bright:.5,grit:0,filter:.85,res:.05,sweep:.15,chorus:.45,delay:.1,dtime:.8,space:.95,k0:1,k1:1,k2:1,k3:4}],
- ['Echo garden',{mood:0,temper:.3,bright:.55,grit:0,filter:.8,res:.2,sweep:.4,chorus:.3,delay:.65,dtime:.55,dfb:.65,space:.6,k0:6,k1:4,k2:2,k3:2}],
- ['Unrest',{mood:3,temper:1,pace:1.6,bright:.55,grit:.55,filter:.7,res:.5,sweep:.6,chorus:.15,delay:.3,dtime:.33,dfb:.55,space:.5,k0:5,k1:3,k2:5,k3:3}]
+ ['Deep calm',{mood:0,ease:1,pace:.5,bright:.25,grit:0,filter:.55,res:.05,sweep:.3,chorus:.4,delay:.12,dtime:.9,space:.75,k0:6,k1:7,k2:6,k3:1}],
+ ['Low tide',{mood:1,ease:.9,pace:.6,bright:.3,grit:0,root:49,filter:.6,res:.1,sweep:.5,chorus:.3,delay:.25,dtime:1.2,space:.7,k0:6,k1:7,k2:7,k3:6}],
+ ['Underwater',{mood:2,ease:.7,pace:.7,bright:.45,grit:0,filter:.4,res:.45,sweep:.7,chorus:.8,delay:.2,dtime:.7,space:.7,k0:0,k1:6,k2:2,k3:2}],
+ ['Cathedral',{mood:1,ease:.7,pace:.7,bright:.5,grit:0,filter:.85,res:.05,sweep:.15,chorus:.45,delay:.1,dtime:.8,space:.95,k0:1,k1:1,k2:1,k3:4}],
+ ['Echo garden',{mood:0,ease:.4,bright:.55,grit:0,filter:.8,res:.2,sweep:.4,chorus:.3,delay:.65,dtime:.55,dfb:.65,space:.6,k0:6,k1:4,k2:2,k3:2}],
+ ['Unrest',{mood:3,ease:-1,pace:1.6,bright:.55,grit:.55,filter:.7,res:.5,sweep:.6,chorus:.15,delay:.3,dtime:.33,dfb:.55,space:.5,k0:5,k1:3,k2:5,k3:3}]
 ];
 $('scene').innerHTML='<option value="" hidden>Choose one</option>'+SCENES.map(([n],i)=>`<option value="${i}">${n}</option>`).join('');
 const signMood=()=>{const n=MOODS[O.mood].notes[O.mood?2:1];            // the note that gives a mood away, a third or a fifth: always have someone sing it
@@ -944,8 +949,8 @@ function setMood(){
 }
 $('scene').addEventListener('input',e=>{
   shift=null;
-  const{volume,song,sleep,quality,dream}=S;Object.assign(S,DEF,{volume,song,sleep,quality,dream},SCENES[+e.target.value][1]);
-  if(O.two&&S.temper<.2)rejoin();
+  const{volume,song,sleep,quality,dream,temper}=S;Object.assign(S,DEF,{volume,song,sleep,quality,dream,temper},SCENES[+e.target.value][1]);
+  if(O.two&&S.ease>.5)rejoin();
   setMood();V.forEach(v=>{retype(v);v.glide=3;choose(v);v.want=1;v.timer=span(35,90)});signMood();save();show();
 });
 
@@ -1032,6 +1037,10 @@ function drop(e){
 }
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 
+// phones love to zoom on a double tap or a pinch, and a full-screen page leaves no way back out
+for(const k of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(k,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let tapEnd=0;document.addEventListener('touchend',e=>{const n=e.timeStamp;if(n-tapEnd<350&&!e.target.closest('button,select,input,summary,label'))e.preventDefault();tapEnd=n},{passive:false});
 const toggle=()=>awake?rest():wake();
 const label=()=>{tags=!tags;for(const b of['tagBtn','tagBtn2'])$(b).setAttribute('aria-pressed',tags);$('tagBtn2').textContent=tags?'Hide labels':'Show labels'};
 const full=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{$('full').textContent='Full screen is blocked here'}};
