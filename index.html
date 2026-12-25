@@ -142,7 +142,7 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <details><summary>Read the blob</summary>
 <dl>
 <dt>Orb</dt><dd>The entity is resting. Wake returns it to the shape it left.</dd>
-<dt>Dreams</dt><dd>Colours drift inside while it sleeps, and it may murmur. If you have been kind lately, soft colours and lullabies. If you have been rough, dark smouldering colours and muttering, which ease as it sleeps. Pet it before it rests to make up. It falls silent after ten minutes.</dd>
+<dt>Dreams</dt><dd>Colours drift inside while it sleeps, and it may murmur. If you have been kind lately, soft colours and lullabies, and now and then a pearly shimmer in its skin. If you have been rough, dark smouldering colours and muttering, which ease as it sleeps. Pet it before it rests to make up. It falls silent after ten minutes.</dd>
 <dt>Lobes</dt><dd>One per voice. Low notes are large and slow, and sit at the bottom.</dd>
 <dt>Skin</dt><dd>The voice type. Round is smooth, Choir is velvet folds, Glass is clear, Bowed is ridged, Flute is wrinkled like coral, Growl is lumpy and gnarled, Hum is soft and matte, Tide is misty.</dd>
 <dt>Filter</dt><dd>Closing it smooths the body and darkens it, fine detail first. Keeping only highs hollows it into a shell. Resonance raises glowing ripples: broad when the cutoff is low, fine when it is high.</dd>
@@ -152,6 +152,8 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 <dt>Spikes</dt><dd>Clashing notes. Smooth means they agree. If it bristles for too long it splits by itself, then heals. Temper sets how easily, and at Serene it never does.</dd>
 <dt>Glow and warmth</dt><dd>Brightness.</dd>
 <dt>Small dots on the sliders</dt><dd>Your handle is your setting. The dot is where the sound is now, as the entity moves around it.</dd>
+<dt>Under your hand</dt><dd>Pearls open in its skin where you touch it and close again slowly. If it is wary or upset, that spot goes pale instead.</dd>
+<dt>Drifting lights</dt><dd>Plankton in the room, rolled about by the lowest voice. It vanishes when the entity turns hostile.</dd>
 <dt>Fog</dt><dd>Reverb: the room behind the body. It lights up with a note and fades slowly.</dd>
 <dt>Grain</dt><dd>Distortion.</dd>
 </dl>
@@ -165,7 +167,8 @@ nav{position:fixed;left:16px;right:16px;bottom:18px;display:flex;flex-wrap:wrap;
 precision highp float;
 uniform vec2 res; uniform float t,tense,bright,grit,space,wob;
 uniform vec4 lobe[4],look[4];   // look: ridges, pores, glassy(+) or velvet(-), crags
- uniform vec4 core,core2,hitAges,hitAmps; uniform vec4 past[18],filt,drop[3]; uniform vec3 echo; uniform float chorus,ripF,tail,flush,bliss,rage; uniform vec4 gladly; uniform float joy; uniform vec4 sig;   // sig: phase of the warning waves, then how much of each pattern
+ uniform vec4 core,core2,hitAges,hitAmps; uniform vec4 past[18],filt,drop[3]; uniform vec3 echo; uniform float chorus,ripF,tail,flush,bliss,rage; uniform vec4 gladly; uniform float joy,shim; uniform vec4 touch[8]; uniform float touched; uniform vec3 sea;   // touch: where a hand has been, w above 0 warm, below 0 pale. sea: drift, swell, brightness
+ uniform vec4 sig;   // sig: phase of the warning waves, then how much of each pattern
 uniform vec4 dream;   // dream: depth, sweetness, how lit by a murmur, twitch
 
   // past: where the body was one, two and three delay times ago. filt: fine detail kept, middle detail kept, hollowness, resonance
@@ -206,12 +209,12 @@ float beside(vec3 ro,vec3 rd,vec4 b){return length(cross(b.xyz-ro,rd))-b.w;}   /
 vec3 hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 // the nearest pigment sac in the skin: its centre, its own random numbers, and how far away it is
 void sacAt(vec3 c,out vec3 at,out vec3 near,out vec3 id,out float best){
-  vec3 g=c*10.5,cell=floor(g);best=9.;near=vec3(0.);id=vec3(0.);
+  vec3 g=c*19.,cell=floor(g);best=9.;near=vec3(0.);id=vec3(0.);
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){
     vec3 o=cell+vec3(float(x),float(y),float(z)),h=hash3(o+40.),v=o+.15+.7*h-g;float l=dot(v,v);
     if(l<best){best=l;near=v;id=h;}
   }
-  best=sqrt(best);at=(g+near)/10.5;                                                      // the whole sac answers together
+  best=sqrt(best);at=(g+near)/19.;                                                      // the whole sac answers together
 }
 /* happy colours: the same skin, soft and slow. Every note it sings sends a ripple of colour out from its droplet */
 vec4 glad(vec3 c,vec3 q,out vec3 bump){
@@ -238,6 +241,15 @@ vec3 warning(vec3 c,vec3 fromHit,out vec3 bump,out float shine){
   vec3 pigment=mix(vec3(.36,.02,.02),mix(vec3(1.,.2,.05),vec3(1.,.84,.6),id.y),s);
   bump=-near*sac*(.25+.55*s);shine=edge;
   return mix(skin,pigment,sac)*(1.-edge)+vec3(.03,.5,1.15)*edge;
+}
+/* plankton: one speck in each cell of a drifting grid. Two sheets, near and far */
+vec3 specks(vec2 uv,float size,float speed,float seed){
+  float l=length(uv);uv+=uv/(l+.25)*.075*sin(l*4.2-sea.y)*sea.z;                          // the low voice rolls through them
+  vec2 g=uv*size+vec2(sea.x*speed,-sea.x*speed*.45)+seed*7.3;g+=.28*sin(g.yx*.9+sea.x*.6);
+  vec2 cell=floor(g);vec3 h=hash3(vec3(cell,seed)+11.);
+  vec2 v=g-cell-(.22+.56*h.xy);float on=step(.78,h.z),big=mix(.3,.9,h.x*h.x),glow=.35+.65*pow(.5+.5*sin(sea.x*(1.1+h.x*1.6)+h.y*40.),3.);
+  float r2=dot(v,v);
+  return mix(cHot,mix(cMid,vec3(1.),.35),h.x)*on*glow*(exp(-r2*620./big)*.6+exp(-r2*110./big)*.13);
 }
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*res)/min(res.x,res.y)*2.;
@@ -294,15 +306,31 @@ void main(){
     float g=hash(floor(q*70.))-.5;
     n=normalize(n+rough*.8*vec3(g,hash(floor(q.zxy*70.))-.5,hash(floor(q.yzx*70.))-.5));
     float ring=0.;
-    if(rage>.01||joy>.01){
+    vec4 bloom=vec4(0.);
+    if(rage>.01||joy>.01||touched>.01){
       vec3 mid=core.xyz*.5+core2.xyz*.5*smoothstep(.05,.3,core2.w)*step(.4,distance(core.xyz,core2.xyz));float ws=.5+.5*smoothstep(.05,.3,core2.w)*step(.4,distance(core.xyz,core2.xyz));for(int i=0;i<4;i++){float w=smoothstep(.02,.2,lobe[i].w)*exp(-1.6*length(q-lobe[i].xyz));mid+=lobe[i].xyz*w;ws+=w;}
       vec3 bump;
-      if(rage>joy){
+      if(rage<=.01&&joy<=.01){}
+      else if(rage>joy){
         vec3 warn=warning(q-mid/ws,q-hit,bump,ring);
         n=normalize(n+bump*rage*.9);tint=mix(tint,warn,rage*.95);lit=mix(lit,.45,rage*.7);
       }else{
         vec4 g=glad(q-mid/ws,q,bump);
         n=normalize(n+bump*joy);tint=mix(tint,g.rgb*1.1,g.a*joy*.85);lit+=g.a*joy*.25;
+      }
+      if(touched>.01){                                     // skin answering a hand: pearls open under it, or the colour drains away
+        float kind=0.,pale=0.;
+        for(int i=0;i<8;i++){vec3 v=q-touch[i].xyz;float w=touch[i].w*exp(-dot(v,v)*13.);kind+=max(w,0.);pale+=max(-w,0.);}
+        if(kind+pale>.02){
+          vec3 at,near,id;float best;sacAt(q-mid/ws,at,near,id,best);
+          kind=min(kind,1.);pale=min(pale,1.);
+          float open=mix(.04,.64,kind),sac=1.-smoothstep(open-.14,open+.04,best);
+          vec3 sheen=.68+.32*cos(6.283*(id.x*.45+kind*.4+t*.03+vec3(0.,.33,.67)));
+          bloom=vec4(mix(mix(cHot,vec3(1.,.95,.85),id.y*.8),sheen,.6)*.92,sac*smoothstep(0.,.35,kind));
+          n=normalize(n-near*sac*kind*.3);tint=mix(tint,bloom.rgb,bloom.a*.92);lit+=bloom.a*.08;
+          float dot_=1.-smoothstep(.1,.17,best);
+          tint=mix(tint,mix(vec3(.74,.7,.68),vec3(.3,.2,.2),dot_),pale*.85*(1.-bloom.a));lit*=1.-.35*pale;
+        }
       }
     }
     vec3 l=normalize(vec3(-.55,.8,.6));
@@ -344,11 +372,13 @@ void main(){
         dc+=mix(mix(own,own*.45+pal*.6,.25+.6*good),ill,bad)*(.25+.9*v*v)/(1.+.6*float(j));
       }
       dc=dc*(.42+.4*dream.z)+mix(cHot,vec3(1.),.3)*pow(rim,3.)*.55+vec3(1.)*sp*.35;
+      dc=mix(dc,bloom.rgb*(.8+.35*dif),bloom.a*.85);
+      if(shim>.01){vec3 b;vec4 g=glad(q,q,b);dc=mix(dc,g.rgb*(.8+.35*dif),g.a*shim*.85);}
       col=mix(col,dc,dream.x*.9);
     }
     col*=1.+g*rough*.9;
     col=mix(col,air,space*.08+smoothstep(4.6,6.6,m)*.35);
-  } else col=air;
+  } else col=air+(specks(uv,3.6,.09,1.)*.55+specks(uv,5.6,.055,2.)*.42)*(1.-.92*rage)*(.7+.5*bliss);
   col=col*1.15/(1.+col*.3);
   col=pow(max(col,0.),vec3(.4545));
   col+=(hash(vec3(gl_FragCoord.xy,fract(t)*10.))-.5)/160.;
@@ -613,12 +643,14 @@ function slash(g){
   o.connect(k);k.connect(A.bus);o.start(t);o.stop(t+.65);o.onended=()=>{A.ns.disconnect(b);b.disconnect();e.disconnect();k.disconnect()};
 }
 /* dreaming: asleep, it murmurs now and then. A kind day gives slow lullabies; a rough one gives low, uneasy muttering */
-const D={level:0,tone:0,glow:0,next:4,age:0,loud:false,twitch:0};
+const D={shim:0,shimLeft:0,shimWait:0,level:0,tone:0,glow:0,next:4,age:0,loud:false,twitch:0};
 function dream(dt){
   const deep=!awake&&O.form<.15;
   D.level+=((deep?1:0)-D.level)*ease(dt,deep?3.5:.7); D.tone+=(dreamTone()-D.tone)*ease(dt,2);
   D.glow*=exp(-dt/2.2);D.twitch*=exp(-dt/.5);
-  if(!deep){D.age=0;D.next=3.5;return}
+  // a really sweet dream sometimes surfaces in its skin for a few seconds
+  D.shimLeft-=dt;D.shim+=((deep&&D.shimLeft>0&&D.tone>.25?1:0)-D.shim)*ease(dt,deep?1.7:.6);
+  if(!deep){D.age=0;D.shimLeft=0;D.shimWait=0;D.next=3.5;return}
   D.age+=dt;
   if((D.next-=dt)>0)return;
   const sweet=D.tone>-.25,N=MOODS[O.mood].notes;D.next=sweet?span(8,15):span(5,11);
@@ -629,6 +661,7 @@ function dream(dt){
     murmur(f,at,sweet);if(!sweet)murmur(f*16/15,at+.15,false);
     at+=sweet?span(.8,1.5):span(.4,.9);
   }
+  if(D.tone>.25&&D.shimLeft<-8&&(random()<.35||D.shimWait>=3)){D.shimLeft=span(5,8);D.shimWait=0}else D.shimWait++;
   D.glow=1;if(!sweet&&!calm)D.twitch=1;
 }
 function murmur(f,wait,sweet){
@@ -862,6 +895,24 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});
 cv.addEventListener('webglcontextrestored',initGl);
 initGl();
 
+/* where a hand has been: found on the real surface, then pinned to the nearest part of the body so it rides along */
+const TOUCH=[],touchArr=new Float32Array(32),sea={x:Math.random()*100,y:0,z:.5};
+const parts=()=>[...V.map(v=>[v.x+O.lean.x*.6,v.y+O.lean.y*.6,v.z,v.r]),[O.c[0][0]+O.lean.x,O.c[0][1]+O.lean.y,0,O.core],[O.c[1][0]+O.lean.x,O.c[1][1]+O.lean.y,0,O.core2]];
+function skinAt(px,py){
+  const m=min(cv.clientWidth,cv.clientHeight)/2,ux=(px-cv.clientWidth/2)/m,uy=(cv.clientHeight/2-py)/m,L=Math.hypot(ux,uy,2.2),dx=ux/L,dy=uy/L,dz=-2.2/L,P=parts();
+  for(let t=2.2,i=0;i<40&&t<8;i++){
+    const x=dx*t,y=dy*t,z=5+dz*t;let D=9;
+    for(const p of P){const q=Math.hypot(x-p[0],y-p[1],z-p[2])-p[3],h=max(.48-abs(D-q),0)/.48;D=min(D,q)-h*h*.12}
+    if(D<.03){let b=0,e=9;P.forEach((p,k)=>{const q=Math.hypot(x-p[0],y-p[1],z-p[2])-p[3];if(q<e){e=q;b=k}});return{x,y,z,on:b,ox:x-P[b][0],oy:y-P[b][1],oz:z-P[b][2]}}
+    t+=max(D*.8,.015);
+  }
+  return null;
+}
+function leaveTouch(px,py,size=1){
+  const n=secs(),last=TOUCH[0],a=skinAt(px,py);if(!a)return;
+  if(last&&n-last.at<.5&&Math.hypot(a.x-last.x,a.y-last.y,a.z-last.z)<.17){last.hold=.25;return}     // lingering keeps the same spot open
+  TOUCH.unshift({...a,at:n,w:0,hold:.25,size,sign:B.trust>-.1&&B.stir<.45&&O.rage<.3?1:-1});if(TOUCH.length>8)TOUCH.pop();
+}
 const lobeArr=new Float32Array(16),lookArr=new Float32Array(16); let pf=0,slow=0,quick=0,vt=random()*50,vt2=0;
 function moveBody(dt){
   O.form+=((awake?1:0)-O.form)*ease(dt,awake?1.5:1.1);
@@ -885,6 +936,12 @@ function moveBody(dt){
     else{for(const[p,q,h]of[['x','vx',hx],['y','vy',hy],['z','vz',hz]]){v[q]+=((h-v[p])*9-v[q]*2.4)*dt;v[p]+=v[q]*dt}}
     v.r=a*(clamp(.6-.105*oct,.22,.66))*(1-.14*near)*(.88+.2*v.pulse+.12*v.flash)+.02;
   }
+  const P=parts();touchArr.fill(0);O.touched=0;
+  for(let i=TOUCH.length-1;i>=0;i--){const a=TOUCH[i],p=P[a.on];a.hold-=dt;a.w+=((a.hold>0?a.size:0)-a.w)*ease(dt,a.hold>0?.14:1.3);
+    if(a.hold<0&&a.w<.02){TOUCH.splice(i,1);continue}
+    a.x=p[0]+a.ox;a.y=p[1]+a.oy;a.z=p[2]+a.oz}
+  TOUCH.forEach((a,i)=>{touchArr.set([a.x,a.y,a.z,a.w*a.sign],i*4);O.touched=max(O.touched,a.w)});
+  sea.x+=dt*(calm?.35:1)*(awake?1:.6);sea.y+=dt*(calm?.6:2.1);sea.z+=(V[0].pulse*V[0].amp*(awake?1:.35)-sea.z)*ease(dt,.25);
   for(const h of SONG){                      // droplets bud off, circle, and sink back in; higher notes ride higher
     h.ang+=dt*(calm?.12:.42);const k=clamp(h.out)*O.form,[cx,cy]=O.c[h.i%2],R=.35+1.15*k;
     h.x=cx+cos(h.ang)*R;h.z=sin(h.ang)*R*.8;h.high+=(log2(h.f/root())-h.high)*ease(dt,.07);h.y=cy+(-1.35+h.high*.75)*k+.08*sin(vt*1.1+h.i*2);
@@ -912,7 +969,7 @@ function moveBody(dt){
   O.past.push([vt2+=dt,min(1,V.reduce((x,v)=>x+v.amp*(v.pulse*v.pulse*.22+v.flash*.6),.12)),now]);
   while(O.past[0][0]<vt2-5)O.past.shift();
   O.echo=[1,2,3].map(n=>{let i=O.past.length-1;while(i>0&&O.past[i][0]>vt2-n*S.dtime)i--;
-    O.ghosts.set(O.past[i][2],(n-1)*24);return O.form*(1-.6*O.rage)*O.past[i][1]*S.delay**.7*.4*(S.dfb+.25)**(n-1)});
+    O.ghosts.set(O.past[i][2],(n-1)*24);return O.form*(1-.6*O.rage)*O.past[i][1]*S.delay**.7*.25*(S.dfb+.25)**(n-1)});
 }
 function draw(dt){
   const dpr=min(devicePixelRatio||1,1.75),q=S.quality||scale*min(dpr,1.5);
@@ -925,8 +982,8 @@ function draw(dt){
   const ages=[0,1,2,3].map(n=>O.hit.age-n*S.dtime*2);     // both bounces make one visible ripple
   gl.uniform4f(U('hitAges'),...ages);gl.uniform4f(U('hitAmps'),...ages.map((a,n)=>a<=0?0:exp(-a*1.3)*clamp(a/.15)*(n?S.delay*1.2*(S.dfb+.15)**(n-1):1)));
   gl.uniform3f(U('echo'),...O.echo);gl.uniform4fv(U('past'),O.ghosts);gl.uniform4fv(U('drop'),new Float32Array(SONG.flatMap(h=>[h.x+O.lean.x,h.y+O.lean.y,h.z,h.out*O.form>.08?(.05+.12*h.level)*O.form:-.2])));gl.uniform4f(U('filt'),...O.filt);f('tail',O.tail);f('ripF',2.5+15*O.seen);f('chorus',O.cho);f('flush',O.flush);f('rage',O.rage*O.form);const singing=max(...SONG.map(h=>h.out));                             // happy colours come up with the singing, and a hint of them with contentment
-  O.joy+=((awake&&B.stir<.3?clamp(singing*(.55+.8*O.bliss)+.25*O.bliss):0)-O.joy)*ease(dt,1.6);R.joy+=dt*(calm?.7:1.9);
-  f('joy',O.joy*O.form*(1-O.rage));gl.uniform4f(U('gladly'),R.joy%6283.1853,...SONG.map(h=>min(1,h.level*(h.seq?1.4:1))));
+  O.joy+=((awake&&B.stir<.3?clamp(singing*(.55+.8*O.bliss)+.25*O.bliss):0)-O.joy)*ease(dt,1.6);R.joy+=dt*(calm?.6:awake?1.9:1.2);f('shim',D.shim);gl.uniform4fv(U('touch'),touchArr);f('touched',O.touched);gl.uniform3f(U('sea'),sea.x%5000,sea.y%6283.1853,sea.z);
+  f('joy',O.joy*O.form*(1-O.rage));gl.uniform4f(U('gladly'),R.joy%6283.1853,...SONG.map((h,i)=>awake||O.form>.2?min(1,h.level*(h.seq?1.4:1)):i?0:.8*D.shim));
   R.sig+=dt*(calm?1.6:7.5)*(.7+.3*sin(vt*.4));R.mix=R.mix.map((x,i)=>x+(R.to[i]-x)*ease(dt,.35));gl.uniform4f(U('sig'),R.sig%6283.1853,...R.mix);gl.uniform4f(U('dream'),D.level,D.tone,D.glow,D.twitch);f('bliss',O.bliss);gl.uniform3f(U('hit'),O.hit.x,O.hit.y,O.hit.z);
   V.forEach((v,i)=>lobeArr.set([v.x+O.lean.x*.6,v.y+O.lean.y*.6,v.z,v.r],i*4));
   V.forEach((v,i)=>lookArr.set(v.look.map(x=>x*clamp(v.amp*2)*O.form),i*4));
@@ -1064,7 +1121,7 @@ cv.addEventListener('pointermove',e=>{
     const far=Math.hypot(mx-held.wx,my-held.wy);held.path=(held.path||0)+Math.hypot(mx-held.px,my-held.py);held.far=max(held.far||0,far);held.px=mx;held.py=my;
     if(held.path>.85&&far<held.path*.5&&held.far<1.2){held.pet=held.done=held.moved=true;if(held.v){const v=held.v;v.held=false;v.bend=v.pull=0;held.v=null}}
   }
-  if((!held||held.pet)&&gap<.25&&speed>.08&&speed<(e.pointerType==='mouse'?3:6)&&over(mx,my))B.strokeAt=n;
+  if((!held||held.pet)&&gap<.25&&speed>.08&&speed<(e.pointerType==='mouse'?3:6)&&over(mx,my)){B.strokeAt=n;leaveTouch(e.clientX,e.clientY)}
   if(!held||e.pointerId!==held.id)return;
   if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>8)held.moved=true;
   if(!held.moved)return;
@@ -1079,6 +1136,7 @@ function drop(e){
   const{v,moved,wx,wy,half}=held;held=null;cv.classList.remove('held');
   if(v)v.held=false;
   if(!moved&&e.type==='pointerup'&&awake){const n=secs(),g=n-B.tapAt;B.tapAt=n;if(g<1.3){rattle(.13);if(B.trust<-.3&&S.temper>=.12)B.trust=max(-.9,B.trust-.006)}else if(g>3&&B.stir<.3)warm(.012)}   // one tap is hello, ten is a nuisance
+  if(!moved&&e.type==='pointerup')leaveTouch(e.clientX,e.clientY,.8);
   if(!moved&&e.type==='pointerup')strike(v,1,v?undefined:{x:wx,y:wy,z:.7,b:half});
   else if(v&&moved)settle(v);
 }
@@ -1123,7 +1181,7 @@ document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&awak
 for(let i=0;i<120;i++)moveBody(.033);
 setInterval(live,50);
 requestAnimationFrame(t=>{pf=t;frame(t)});
-window.organism={R,D,O,V,H:SONG,clash,S,B,mutate,morph,unmorph,bodies,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
+window.organism={TOUCH,sea,R,D,O,V,H:SONG,clash,S,B,mutate,morph,unmorph,bodies,divide,rejoin,tension,get audio(){return A}};   // for poking at it from the console
 }
 </script>
 </body>

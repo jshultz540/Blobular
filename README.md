@@ -32,7 +32,7 @@ Under the name you can read how it feels right now and how much it trusts you. B
 
 ### Dreams
 
-At rest it curls into an orb and dreams. If you've been kind to it lately, it gets soft colors and quiet lullabies; if you've been rough, dark, smouldering colors and muttering. Pet it before it rests to make up. It falls silent after ten minutes, or you can turn the murmuring off under **Shape**.
+At rest it curls into an orb and dreams. If you've been kind to it lately, it gets soft colors, quiet lullabies and the occasional pearly shimmer; if you've been rough, dark, smouldering colors and muttering. Pet it before it rests to make up. It falls silent after ten minutes, or you can turn the murmuring off under **Shape**.
 
 ## Read the blob
 
@@ -49,6 +49,8 @@ At rest it curls into an orb and dreams. If you've been kind to it lately, it ge
 | Ghosts | Delay repeats, showing where the body was that long ago |
 | Shimmer | Chorus |
 | Fog in the room | Reverb |
+| Drifting lights | Plankton, rolled about by the lowest voice |
+| Pearls under your hand | It likes being petted. If the spot goes pale, it doesn't. |
 | Grain | Distortion |
 
 **Shape** opens scenes, moods, voice types, the filter, effects and a sleep timer.
